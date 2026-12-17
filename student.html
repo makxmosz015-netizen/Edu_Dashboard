@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal</title>
+</head>
+<body>
+  <!-- PLACEHOLDER: the real student page comes in a later step -->
+  <header>
+    <h1>Student Portal</h1>
+    <button type="button" id="logout">Log out</button>
+  </header>
+
+  <main>
+    <p id="welcome">Checking login...</p>
+  </main>
+
+  <script type="module">
+    import { requireRole, logout } from "./auth.js";
+
+    // Only students get past this line
+    requireRole("student", function (user, profile) {
+      document.getElementById("welcome").textContent = "Welcome, " + profile.name;
+    });
+
+    document.getElementById("logout").addEventListener("click", logout);
+  </script>
+</body>
+</html>
