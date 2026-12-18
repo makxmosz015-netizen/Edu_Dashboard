@@ -39,7 +39,17 @@ export async function login(loginName, password, expectedRole) {
 
   const profile = await getProfile(result.user.uid);
 
-  if (!profile || profile.role !== expectedRole) {
+  if (!profile) {
+    await signOut(auth);
+    throw new Error("no-profile"); // login exists but no profile in the database
+  }
+
+  if (profile.active === false) {
+    await signOut(auth);
+    throw new Error("account-disabled"); // student has left school
+  }
+
+  if (profile.role !== expectedRole) {
     await signOut(auth); // wrong portal, so log them straight out
     throw new Error("wrong-role");
   }
@@ -57,7 +67,7 @@ export function requireRole(role, onReady) {
 
     const profile = await getProfile(user.uid);
 
-    if (!profile || profile.role !== role) {
+    if (!profile || profile.active === false || profile.role !== role) {
       await signOut(auth);
       window.location.href = "login.html";
       return;
@@ -78,7 +88,7 @@ export function requireLogin(onReady) {
 
     const profile = await getProfile(user.uid);
 
-    if (!profile) {
+    if (!profile || profile.active === false) {
       await signOut(auth);
       window.location.href = "login.html";
       return;
