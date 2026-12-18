@@ -1,0 +1,69 @@
+// =========================================================
+// login.js - makes the login page work
+// =========================================================
+import { login } from "./auth.js";
+
+const form = document.getElementById("login-form");
+const nameLabel = document.getElementById("login-name-label");
+const nameInput = document.getElementById("login-name");
+const passwordInput = document.getElementById("password");
+const message = document.getElementById("message");
+
+// Change the label when Student / Teacher is picked
+form.addEventListener("change", function (event) {
+  if (event.target.name !== "role") return;
+
+  if (event.target.value === "teacher") {
+    nameLabel.textContent = "Email address";
+  } else {
+    nameLabel.textContent = "Student ID";
+  }
+  nameInput.value = "";
+  message.textContent = "";
+});
+
+// Turn Firebase's technical errors into plain English
+function friendlyMessage(error, role) {
+  if (error.message === "account-disabled") {
+    return "This account has been deactivated. Please contact the school.";
+  }
+  if (error.message === "no-profile") {
+    return "This account is not set up yet. Please contact the school.";
+  }
+  if (error.message === "wrong-role") {
+    return "This is not a " + role + " account. Pick the other option above.";
+  }
+  if (
+    error.code === "auth/invalid-credential" ||
+    error.code === "auth/invalid-email" ||
+    error.code === "auth/user-not-found" ||
+    error.code === "auth/wrong-password"
+  ) {
+    return "Wrong login details or password. Please try again.";
+  }
+  if (error.code === "auth/too-many-requests") {
+    return "Too many attempts. Please wait a few minutes and try again.";
+  }
+  return "Something went wrong. Check your internet and try again.";
+}
+
+// When "Log In" is pressed
+form.addEventListener("submit", async function (event) {
+  event.preventDefault(); // stop the page reloading
+
+  const role = form.elements.role.value;
+  message.textContent = "";
+
+  try {
+    await login(nameInput.value, passwordInput.value, role);
+
+    // Success: go to the right portal
+    if (role === "teacher") {
+      window.location.href = "teacher.html";
+    } else {
+      window.location.href = "student.html";
+    }
+  } catch (error) {
+    message.textContent = friendlyMessage(error, role);
+  }
+});
