@@ -1,0 +1,285 @@
+// =========================================================
+// card.js - loads, saves and shows ONE report card
+//
+// Teacher opens:  report-card.html?student=UID&term=First Term&session=2026/2027
+// Student opens:  report-card.html?card=CARD_ID   (view only)
+// =========================================================
+import { requireLogin } from "./auth.js";
+import { db } from "./firebase-config.js";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const params = new URLSearchParams(window.location.search);
+
+const status = document.getElementById("status");
+const saveButton = document.getElementById("save-btn");
+const publishLabel = document.getElementById("publish-label");
+const publishedBox = document.getElementById("published");
+const backLink = document.getElementById("back-link");
+
+// Helpers shared by script.js
+const tools = window.reportCard;
+
+// Position, No. in Class and Class Average are worked out for the whole class
+// (teacher page > Class results), so nobody types them by hand.
+["position", "no-in-class", "class-average"].forEach(function (id) {
+  document.getElementById(id).readOnly = true;
+});
+
+// The ids of the boxes in the student information area
+const infoIds = [
+  "name", "class", "no-in-class", "sex", "position",
+  "term", "next-term", "student-average", "date", "class-average"
+];
+
+// The 9 cells in every subject row, in order
+const cellKeys = [
+  "classWork", "exam", "total", "classAverage", "tScore",
+  "grade", "position", "remarks", "signature"
+];
+
+// ---------- READ everything on the card into one object ----------
+function collectCard() {
+  const info = {};
+  infoIds.forEach(function (id) {
+    info[id] = document.getElementById(id).value;
+  });
+
+  const subjects = [];
+  tools.subjectList.querySelectorAll("tr").forEach(function (row) {
+    const subject = { name: row.querySelector("th").textContent };
+    const inputs = row.querySelectorAll("input");
+    cellKeys.forEach(function (key, index) {
+      subject[key] = inputs[index].value;
+    });
+    subjects.push(subject);
+  });
+
+  // Behaviour + activity ratings: { "Honesty": "A", "Games": "B", ... }
+  const ratings = {};
+  document
+    .querySelectorAll('aside input[type="radio"]:checked')
+    .forEach(function (radio) {
+      ratings[radio.name] = radio.value;
+    });
+
+  const decisionBox = document.querySelector('input[name="decision"]:checked');
+
+  return {
+    info: info,
+    subjects: subjects,
+    ratings: ratings,
+    decision: decisionBox ? decisionBox.value : "",
+    teacherRemarks: document.getElementById("teacher-remarks").value,
+    principalComments: document.getElementById("principal-comments").value
+  };
+}
+
+// ---------- PUT a saved object back onto the card ----------
+function fillCard(data) {
+  // 1. Student information
+  const info = data.info || {};
+  infoIds.forEach(function (id) {
+    if (info[id] !== undefined) {
+      document.getElementById(id).value = info[id];
+    }
+  });
+
+  // 2. Subjects: remove ones that were deleted, add new ones, fill scores
+  const savedSubjects = data.subjects || [];
+  const savedNames = savedSubjects.map(function (subject) {
+    return subject.name;
+  });
+
+  const rowsByName = {};
+  tools.subjectList.querySelectorAll("tr").forEach(function (row) {
+    rowsByName[row.querySelector("th").textContent] = row;
+  });
+
+  Object.keys(rowsByName).forEach(function (name) {
+    if (!savedNames.includes(name)) rowsByName[name].remove();
+  });
+
+  savedSubjects.forEach(function (subject) {
+    let row = rowsByName[subject.name];
+    if (!row) {
+      tools.addSubject(subject.name);
+      row = tools.subjectList.lastElementChild;
+    }
+    const inputs = row.querySelectorAll("input");
+    cellKeys.forEach(function (key, index) {
+      inputs[index].value = subject[key] !== undefined ? subject[key] : "";
+    });
+  });
+
+  // 3. Ratings
+  const ratings = data.ratings || {};
+  document
+    .querySelectorAll('aside input[type="radio"]')
+    .forEach(function (radio) {
+      radio.checked = ratings[radio.name] === radio.value;
+    });
+
+  // 4. Remarks
+  document.getElementById("teacher-remarks").value = data.teacherRemarks || "";
+  document.getElementById("principal-comments").value = data.principalComments || "";
+
+  // 5. Recalculate totals, then restore the saved Pass/Fail choice
+  tools.calculateTotals();
+  if (data.decision === "pass") document.getElementById("pass").checked = true;
+  if (data.decision === "fail") document.getElementById("fail").checked = true;
+
+  publishedBox.checked = data.published === true;
+
+  // The browser uses the page title as the PDF file name
+  document.title = ("Report Card - " + (info.name || "") + " - " + (info.term || "")).trim();
+
+  // Tell Quick entry to rebuild itself from this card
+  document.dispatchEvent(new Event("card-changed"));
+}
+
+// ---------- VIEW ONLY mode (students) ----------
+function makeReadOnly() {
+  document.body.classList.add("view-only");
+  document
+    .querySelectorAll("article input, article textarea")
+    .forEach(function (box) {
+      if (box.type !== "radio") box.readOnly = true;
+    });
+}
+
+// Shrink the A4 card to fit a narrow phone screen (students can pinch to zoom)
+function fitToScreen() {
+  const card = document.querySelector("article");
+  card.style.zoom = ""; // reset first, then measure
+  const available = document.documentElement.clientWidth - 32;
+  const needed = card.offsetWidth;
+  if (available < needed) card.style.zoom = available / needed;
+}
+
+// ---------- TEACHER mode ----------
+async function startTeacher(user) {
+  const studentUid = params.get("student");
+  const termName = params.get("term");
+  const session = params.get("session");
+
+  if (!studentUid || !termName || !session) {
+    status.textContent = "Go back and choose a student first.";
+    saveButton.disabled = true;
+    return;
+  }
+
+  // One card per student, per term, per session
+  const cardId =
+    studentUid + "_" +
+    session.replace("/", "-") + "_" +
+    termName.replace(/\s+/g, "-").toLowerCase();
+
+  try {
+    const cardSnapshot = await getDoc(doc(db, "reportCards", cardId));
+
+    if (cardSnapshot.exists()) {
+      fillCard(cardSnapshot.data());
+      status.textContent = termName + " " + session + " (saved card)";
+    } else {
+      // New card: copy the student's name from their profile
+      const studentSnapshot = await getDoc(doc(db, "users", studentUid));
+      const student = studentSnapshot.exists() ? studentSnapshot.data() : {};
+
+      document.getElementById("name").value = student.name || "";
+      if (student.class) document.getElementById("class").value = student.class;
+      document.getElementById("term").value = termName + " " + session;
+      status.textContent = termName + " " + session + " (new card)";
+      document.dispatchEvent(new Event("card-changed"));
+    }
+  } catch (error) {
+    status.textContent = "Could not load this card. Check your internet.";
+    saveButton.disabled = true;
+    return;
+  }
+
+  // SAVE button
+  saveButton.addEventListener("click", async function () {
+    saveButton.disabled = true;
+    status.textContent = "Saving...";
+
+    try {
+      const data = collectCard();
+      data.studentUid = studentUid;
+      data.term = termName;
+      data.session = session;
+      data.published = publishedBox.checked;
+      data.updatedBy = user.uid;
+      data.updatedAt = serverTimestamp();
+
+      await setDoc(doc(db, "reportCards", cardId), data);
+      status.textContent = "Saved at " + new Date().toLocaleTimeString();
+    } catch (error) {
+      status.textContent = "Could not save. Check your internet and try again.";
+    }
+
+    saveButton.disabled = false;
+  });
+}
+
+// ---------- STUDENT mode ----------
+async function startStudent() {
+  publishLabel.hidden = true;
+  saveButton.hidden = true;
+  backLink.href = "student.html";
+  makeReadOnly();
+  document.getElementById("quick-entry").hidden = true; // students have no Quick entry
+
+  const cardId = params.get("card");
+  if (!cardId) {
+    status.textContent = "No report card selected.";
+    return;
+  }
+
+  try {
+    const cardSnapshot = await getDoc(doc(db, "reportCards", cardId));
+    if (!cardSnapshot.exists()) {
+      status.textContent = "Report card not found.";
+      return;
+    }
+    fillCard(cardSnapshot.data());
+    status.textContent = "Your report card";
+  } catch (error) {
+    status.textContent = "You cannot open this report card.";
+  }
+}
+
+// ---------- DOWNLOAD PDF ----------
+// Opens the phone's print screen. Choose "Save as PDF" there.
+// The print rules in style.css make the PDF look exactly like the card.
+document.getElementById("download-btn").addEventListener("click", function () {
+  const oldStatus = status.textContent;
+  status.textContent = "In the print screen, choose Save as PDF.";
+
+  window.addEventListener(
+    "afterprint",
+    function () {
+      status.textContent = oldStatus;
+    },
+    { once: true }
+  );
+
+  window.print();
+});
+
+// ---------- START: see who is logged in ----------
+requireLogin(function (user, profile) {
+  // Shrink the A4 card to fit the phone screen (pinch to zoom in)
+  fitToScreen();
+  window.addEventListener("resize", fitToScreen);
+
+  if (profile.role === "teacher") {
+    startTeacher(user);
+  } else {
+    startStudent();
+  }
+});
