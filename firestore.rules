@@ -19,29 +19,39 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
     }
 
-    // USERS: one document per person  { role, name, studentId }
+    // Helper: is the logged-in person's account still active?
+    // Students who left school are marked active = false.
+    // (Accounts with no "active" field count as active.)
+    function isActiveUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('active', true) == true;
+    }
+
+    // USERS: one document per person  { role, name, studentId, class, active }
     match /users/{uid} {
       // You can read your own profile. Teachers can read all profiles.
       allow read: if isSignedIn() && (request.auth.uid == uid || isTeacher());
 
-      // Teachers may create/edit STUDENT profiles only.
+      // Teachers may create/edit/delete STUDENT profiles only.
       // Nobody can make a teacher from the website. Teachers are added by hand.
       allow create: if isTeacher() && request.resource.data.role == 'student';
       allow update: if isTeacher()
                     && resource.data.role == 'student'
                     && request.resource.data.role == 'student';
+      allow delete: if isTeacher() && resource.data.role == 'student';
     }
 
-    // REPORT CARDS (we use this in the next step)
+    // REPORT CARDS
     match /reportCards/{cardId} {
       // Teachers read everything. A student reads ONLY their own card,
-      // and only after the teacher ticks "Published".
+      // only after the teacher ticks "Published", and only while their
+      // account is still active.
       allow read: if isTeacher()
                   || (isSignedIn()
                       && resource.data.studentUid == request.auth.uid
-                      && resource.data.published == true);
+                      && resource.data.published == true
+                      && isActiveUser());
 
-      // Only teachers can create or change results.
+      // Only teachers can create, change or delete results.
       allow write: if isTeacher();
     }
   }
