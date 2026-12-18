@@ -4,27 +4,119 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Portal</title>
+
+  <style>
+    body { margin: 0; padding: 16px; background: #e6f1e6; font-family: Arial, sans-serif; }
+    header, main { max-width: 480px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; }
+    h1 { margin: 0; flex: 1; color: #14532d; font-size: 22px; }
+    #welcome { width: 100%; margin: 0; font-weight: bold; }
+    section { padding: 16px; background: #fff; border: 3px solid #14532d; }
+    h2 { margin: 0 0 12px; color: #14532d; font-size: 17px; }
+    button { padding: 10px 16px; border: 0; background: #b3261e; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { margin-bottom: 10px; }
+    li a { display: block; padding: 14px; background: #14532d; color: #fff; text-decoration: none; font-weight: bold; border-left: 6px solid #f5c518; }
+    li small { display: block; margin-top: 4px; font-weight: normal; color: #e6f1e6; }
+    #message { min-height: 1.4em; margin: 10px 0 0; color: #b3261e; font-weight: bold; }
+  </style>
 </head>
+
 <body>
-  <!-- PLACEHOLDER: the real student page comes in a later step -->
   <header>
     <h1>Student Portal</h1>
     <button type="button" id="logout">Log out</button>
+    <p id="welcome">Checking login...</p>
   </header>
 
   <main>
-    <p id="welcome">Checking login...</p>
+    <section>
+      <h2>My report cards</h2>
+      <ul id="card-list">
+        <li>Loading...</li>
+      </ul>
+      <p id="message" role="alert"></p>
+    </section>
   </main>
 
   <script type="module">
     import { requireRole, logout } from "./auth.js";
+    import { db } from "./firebase-config.js";
+    import {
+      collection,
+      query,
+      where,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const welcome = document.getElementById("welcome");
+    const cardList = document.getElementById("card-list");
+    const message = document.getElementById("message");
+
+    document.getElementById("logout").addEventListener("click", logout);
+
+    const termOrder = { "First Term": 1, "Second Term": 2, "Third Term": 3 };
+
+    async function loadCards(uid) {
+      try {
+        // Only this student's cards that the teacher has published
+        const snapshot = await getDocs(
+          query(
+            collection(db, "reportCards"),
+            where("studentUid", "==", uid),
+            where("published", "==", true)
+          )
+        );
+
+        const cards = [];
+        snapshot.forEach(function (item) {
+          cards.push({ id: item.id, data: item.data() });
+        });
+
+        // Newest session first, and Third Term before Second before First
+        cards.sort(function (a, b) {
+          if (a.data.session !== b.data.session) {
+            return b.data.session.localeCompare(a.data.session);
+          }
+          return (termOrder[b.data.term] || 0) - (termOrder[a.data.term] || 0);
+        });
+
+        cardList.innerHTML = "";
+
+        if (cards.length === 0) {
+          const empty = document.createElement("li");
+          empty.textContent = "No report cards have been published yet.";
+          cardList.appendChild(empty);
+          return;
+        }
+
+        cards.forEach(function (card) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = "report-card.html?card=" + encodeURIComponent(card.id);
+          link.textContent = card.data.term + " " + card.data.session;
+
+          const average = card.data.info && card.data.info["student-average"];
+          if (average) {
+            const detail = document.createElement("small");
+            detail.textContent = "Average: " + average;
+            link.appendChild(detail);
+          }
+
+          item.appendChild(link);
+          cardList.appendChild(item);
+        });
+      } catch (error) {
+        cardList.innerHTML = "";
+        message.textContent = "Could not load your report cards. Check your internet and try again.";
+      }
+    }
 
     // Only students get past this line
     requireRole("student", function (user, profile) {
-      document.getElementById("welcome").textContent = "Welcome, " + profile.name;
+      welcome.textContent = "Welcome, " + profile.name;
+      loadCards(user.uid);
     });
-
-    document.getElementById("logout").addEventListener("click", logout);
   </script>
 </body>
 </html>
