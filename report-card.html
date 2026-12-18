@@ -19,6 +19,13 @@
     <button type="button" id="download-btn">Download PDF</button>
   </nav>
 
+  <!-- QUICK ENTRY: big, easy boxes for typing scores on a phone.
+       Teachers only. entry.js fills it in. Hidden when printing. -->
+  <details id="quick-entry" open>
+    <summary>Quick entry (easy typing on a phone)</summary>
+    <section id="quick-body"></section>
+  </details>
+
   <!-- <main> = the one main content area of the page -->
   <main>
 
@@ -282,7 +289,8 @@
   </main>
   <!-- script.js = scores, grades, totals. card.js = load and save. -->
   <script src="script.js"></script>
+  <script src="entry.js"></script>
   <script type="module" src="card.js"></script>
 </body>
   </html>
-        
+                                             
