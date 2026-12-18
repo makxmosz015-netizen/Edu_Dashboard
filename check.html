@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site check</title>
+
+  <style>
+    body { margin: 0; padding: 16px; background: #e6f1e6; font-family: Arial, sans-serif; }
+    main { max-width: 480px; margin: 0 auto; padding: 16px; background: #fff; border: 3px solid #14532d; }
+    h1 { margin: 0 0 8px; color: #14532d; font-size: 22px; }
+    ul { margin: 12px 0 0; padding: 0; list-style: none; }
+    li { margin: 8px 0; padding: 8px; border-left: 6px solid #14532d; background: #f4faf4; font-size: 15px; }
+    li.bad { border-left-color: #b3261e; background: #fdeeee; color: #b3261e; font-weight: bold; }
+    #summary { margin: 16px 0 0; font-size: 17px; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Site check</h1>
+    <p>This page checks that every file is online, up to date, and loads properly.</p>
+    <ul id="report"></ul>
+    <p id="summary">Checking...</p>
+  </main>
+
+  <script type="module">
+    const report = document.getElementById("report");
+    const summary = document.getElementById("summary");
+    let problems = 0;
+
+    function show(text, good) {
+      const item = document.createElement("li");
+      item.textContent = (good ? "OK: " : "PROBLEM: ") + text;
+      if (!good) {
+        item.className = "bad";
+        problems++;
+      }
+      report.appendChild(item);
+    }
+
+    // ---------- 1. Is each file on the website, and is it the NEW version? ----------
+    // (the second word is a piece of text only the new version contains)
+    const files = [
+      ["firebase-config.js", "STUDENT_EMAIL_DOMAIN"],
+      ["auth.js", "changePassword"],
+      ["class-stats.js", "calculateClassResults"],
+      ["entry.js", "quick-body"],
+      ["script.js", "card-changed"],
+      ["card.js", "card-changed"],
+      ["login.js", "account-disabled"],
+      ["teacher.html", "class-stats.js"],
+      ["student.html", "changePassword"],
+      ["report-card.html", "quick-entry"],
+      ["style.css", "quick-entry"]
+    ];
+
+    for (const [name, marker] of files) {
+      try {
+        const response = await fetch(name + "?check=" + Date.now(), { cache: "no-store" });
+        if (!response.ok) {
+          show(name + " is MISSING on the website (error " + response.status + "). Upload it with exactly this name.", false);
+          continue;
+        }
+        const text = await response.text();
+        if (text.includes(marker)) {
+          show(name + " is online and up to date", true);
+        } else {
+          show(name + " is online but it is the OLD version. Upload the new one.", false);
+        }
+      } catch (error) {
+        show(name + " could not be checked. Check your internet.", false);
+      }
+    }
+
+    // ---------- 2. Do the code files load, with everything the pages need? ----------
+    const modules = [
+      ["./firebase-config.js", ["auth", "db", "STUDENT_EMAIL_DOMAIN"]],
+      ["./auth.js", ["login", "requireRole", "requireLogin", "logout", "changePassword", "passwordErrorMessage"]],
+      ["./class-stats.js", ["calculateClassResults", "ordinal"]]
+    ];
+
+    for (const [path, names] of modules) {
+      try {
+        const loaded = await import(path + "?check=" + Date.now());
+        const missing = names.filter(function (name) {
+          return !(name in loaded);
+        });
+        if (missing.length) {
+          show(path + " loads but is missing: " + missing.join(", ") + ". It is an old version.", false);
+        } else {
+          show(path + " loads correctly in the browser", true);
+        }
+      } catch (error) {
+        show(path + " failed to load: " + error.message, false);
+      }
+    }
+
+    summary.textContent = problems === 0
+      ? "Everything is fine. If a page still looks wrong, close the tab and open it again in an Incognito tab."
+      : problems + " problem(s) found. Fix the red lines, wait 2 minutes, then open this page again.";
+  </script>
+</body>
+</html>

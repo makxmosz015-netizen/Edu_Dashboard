@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NWIS Login</title>
+
+  <style>
+    body { margin: 0; padding: 16px; background: #e6f1e6; font-family: Arial, sans-serif; }
+    header, main, footer { max-width: 420px; margin: 0 auto; }
+    header { padding-bottom: 12px; text-align: center; }
+    header img { width: 80px; height: 80px; object-fit: contain; }
+    h1 { margin: 6px 0 0; color: #14532d; font-size: 22px; }
+    header p { margin: 4px 0 0; color: #444; font-size: 14px; }
+    main { padding: 16px; background: #fff; border: 3px solid #14532d; border-top-color: #f5c518; }
+    h2 { margin: 0 0 8px; color: #14532d; font-size: 18px; }
+    fieldset { margin: 0; padding: 8px 12px 12px; border: 1px solid #b7ccb7; }
+    legend { padding: 0 6px; color: #14532d; font-weight: bold; }
+    fieldset label { display: inline-block; margin: 6px 16px 0 0; font-weight: normal; color: #000; }
+    form > label { display: block; margin: 16px 0 4px; font-weight: bold; color: #14532d; }
+    input[type="text"], input[type="password"] { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border: 1px solid #b7ccb7; background: #fff; }
+    .show { display: block; margin: 8px 0 0; font-size: 14px; color: #444; }
+    button { width: 100%; margin-top: 16px; padding: 14px; border: 0; background: #14532d; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: 0.6; }
+    #message { min-height: 1.4em; margin: 12px 0 0; color: #b3261e; font-weight: bold; }
+    footer { padding-top: 12px; text-align: center; font-size: 13px; color: #444; }
+    footer a { color: #14532d; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img src="logo.png" alt="NWIS school logo" onerror="this.hidden = true">
+    <h1>New World International School</h1>
+    <p>Nung Ukot Itam, Itu L.G.A, Akwa Ibom State</p>
+  </header>
+
+  <main>
+    <h2>Log in to see or edit report cards</h2>
+
+    <!-- login.js reads this form. Keep these ids and the name="role" -->
+    <form id="login-form">
+      <fieldset>
+        <legend>I am a</legend>
+        <label><input type="radio" name="role" value="student" checked> Student</label>
+        <label><input type="radio" name="role" value="teacher"> Teacher</label>
+      </fieldset>
+
+      <label for="login-name" id="login-name-label">Student ID</label>
+      <input type="text" id="login-name" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <label class="show"><input type="checkbox" id="show-password"> Show password</label>
+
+      <button type="submit" id="login-button">Log In</button>
+      <p id="message" role="alert"></p>
+    </form>
+  </main>
+
+  <footer>
+    <p>Forgot your password? Please ask your school.</p>
+    <p><a href="check.html">Site check</a></p>
+  </footer>
+
+  <!-- Show / hide password (small, plain script) -->
+  <script>
+    document.getElementById("show-password").addEventListener("change", function (event) {
+      document.getElementById("password").type = event.target.checked ? "text" : "password";
+    });
+  </script>
+
+  <!-- login.js uses auth.js, which uses firebase-config.js -->
+  <script type="module" src="login.js"></script>
+</body>
+</html>
