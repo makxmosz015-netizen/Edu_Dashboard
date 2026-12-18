@@ -6,7 +6,10 @@ import { auth, db, STUDENT_EMAIL_DOMAIN } from "./firebase-config.js";
 import {
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged
+  onAuthStateChanged,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   doc,
@@ -98,8 +101,35 @@ export function requireLogin(onReady) {
   });
 }
 
+// CHANGE PASSWORD (for whoever is logged in).
+// Firebase wants the current password again first, as a safety check.
+export async function changePassword(currentPassword, newPassword) {
+  const user = auth.currentUser;
+  const credential = EmailAuthProvider.credential(user.email, currentPassword);
+  await reauthenticateWithCredential(user, credential);
+  await updatePassword(user, newPassword);
+}
+
+// Plain-English message for a password error
+export function passwordErrorMessage(error) {
+  if (
+    error.code === "auth/invalid-credential" ||
+    error.code === "auth/wrong-password"
+  ) {
+    return "Your current password is wrong.";
+  }
+  if (error.code === "auth/weak-password") {
+    return "The new password must be at least 6 characters.";
+  }
+  if (error.code === "auth/too-many-requests") {
+    return "Too many attempts. Please wait a few minutes and try again.";
+  }
+  return "Could not change the password. Check your internet and try again.";
+}
+
 // LOGOUT
 export async function logout() {
   await signOut(auth);
   window.location.href = "login.html";
 }
+  
