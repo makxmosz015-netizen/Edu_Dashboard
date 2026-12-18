@@ -24,6 +24,12 @@ form.addEventListener("change", function (event) {
 
 // Turn Firebase's technical errors into plain English
 function friendlyMessage(error, role) {
+  if (error.message === "account-disabled") {
+    return "This account has been deactivated. Please contact the school.";
+  }
+  if (error.message === "no-profile") {
+    return "This account is not set up yet. Please contact the school.";
+  }
   if (error.message === "wrong-role") {
     return "This is not a " + role + " account. Pick the other option above.";
   }
@@ -61,3 +67,4 @@ form.addEventListener("submit", async function (event) {
     message.textContent = friendlyMessage(error, role);
   }
 });
+  
