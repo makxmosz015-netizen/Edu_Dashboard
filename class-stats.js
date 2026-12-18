@@ -118,3 +118,4 @@ export function calculateClassResults(cards, classSize) {
     return { id: card.id, subjects: subjects, info: info };
   });
 }
+  
