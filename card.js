@@ -128,6 +128,9 @@ function fillCard(data) {
   if (data.decision === "fail") document.getElementById("fail").checked = true;
 
   publishedBox.checked = data.published === true;
+
+  // The browser uses the page title as the PDF file name
+  document.title = ("Report Card - " + (info.name || "") + " - " + (info.term || "")).trim();
 }
 
 // ---------- VIEW ONLY mode (students) ----------
@@ -138,6 +141,15 @@ function makeReadOnly() {
     .forEach(function (box) {
       if (box.type !== "radio") box.readOnly = true;
     });
+}
+
+// Shrink the A4 card to fit a narrow phone screen (students can pinch to zoom)
+function fitToScreen() {
+  const card = document.querySelector("article");
+  card.style.zoom = ""; // reset first, then measure
+  const available = document.documentElement.clientWidth - 32;
+  const needed = card.offsetWidth;
+  if (available < needed) card.style.zoom = available / needed;
 }
 
 // ---------- TEACHER mode ----------
@@ -210,6 +222,8 @@ async function startStudent() {
   saveButton.hidden = true;
   backLink.href = "student.html";
   makeReadOnly();
+  fitToScreen();
+  window.addEventListener("resize", fitToScreen);
 
   const cardId = params.get("card");
   if (!cardId) {
@@ -230,6 +244,24 @@ async function startStudent() {
   }
 }
 
+// ---------- DOWNLOAD PDF ----------
+// Opens the phone's print screen. Choose "Save as PDF" there.
+// The print rules in style.css make the PDF look exactly like the card.
+document.getElementById("download-btn").addEventListener("click", function () {
+  const oldStatus = status.textContent;
+  status.textContent = "In the print screen, choose Save as PDF.";
+
+  window.addEventListener(
+    "afterprint",
+    function () {
+      status.textContent = oldStatus;
+    },
+    { once: true }
+  );
+
+  window.print();
+});
+
 // ---------- START: see who is logged in ----------
 requireLogin(function (user, profile) {
   if (profile.role === "teacher") {
@@ -238,3 +270,4 @@ requireLogin(function (user, profile) {
     startStudent();
   }
 });
+      
