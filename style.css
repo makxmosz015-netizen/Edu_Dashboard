@@ -1,0 +1,555 @@
+/* =========================================================
+   NWIS Terminal Report - style.css
+   Sections: 1 Setup | 2 Page | 3 Header | 4 Student info
+             5 Academic table | 6 Right column | 7 Footer
+             8 Add/Delete buttons | 9 Print rules
+   ========================================================= */
+
+/* ---------- 1. SETUP: colours stored once, reused everywhere ---------- */
+:root {
+  --green: #14532d;
+  --green-light: #e6f1e6;
+  --gold: #f5c518;
+  --cream: #fff8dc;
+  --line: #b7ccb7;
+}
+
+/* border-box = padding and borders stay INSIDE the width you set */
+* {
+  box-sizing: border-box;
+}
+
+/* ---------- 2. PAGE ---------- */
+body {
+  margin: 0;
+  padding: 16px;
+  background: #d9d9d9;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  color: #111;
+  overflow-x: auto; /* lets you scroll sideways on a phone */
+}
+
+/* The report card = one A4 sheet. "grid" splits it into 2 columns:
+   left (scores) and right (ratings). */
+article {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 7mm;
+  background: #fff;
+  border: 3px solid var(--green);
+  /* inner white gap + thin gold line, like your sample */
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--gold);
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 8px 10px;
+  align-content: start;
+}
+
+/* These three parts stretch across BOTH columns */
+article > header,
+article > form,
+article > footer {
+  grid-column: 1 / -1;
+}
+
+/* Visually hide things that screen readers still need
+   (table captions and the student-info legend) */
+caption,
+article > form legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------- 3. HEADER ---------- */
+article > header {
+  display: grid;
+  grid-template-columns: 110px 1fr 130px;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: center;
+  text-align: center;
+}
+
+header img {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  width: 100px;
+  height: auto;
+  justify-self: center;
+}
+
+hgroup {
+  grid-column: 2 / 4;
+  grid-row: 1;
+}
+
+hgroup h1 {
+  margin: 0;
+  color: var(--green);
+  font-size: 24px;
+  text-transform: uppercase;
+}
+
+hgroup p {
+  margin: 0;
+  font-size: 10px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+/* Dark green banner */
+header h2 {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  margin: 0;
+  padding: 7px;
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  text-transform: uppercase;
+  border-bottom: 3px solid var(--gold);
+}
+
+/* Gold "TERMINAL REPORT" label */
+header h3 {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: center;
+  margin: 0;
+  padding: 5px 28px;
+  background: var(--gold);
+  color: var(--green);
+  font-size: 15px;
+  text-transform: uppercase;
+}
+
+/* "Original" box */
+header > p {
+  grid-column: 3;
+  grid-row: 3;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-weight: bold;
+}
+
+/* ---------- 4. STUDENT INFORMATION ---------- */
+article > form fieldset {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--green-light);
+  display: grid;
+  gap: 6px;
+}
+
+/* each <p> becomes one row: label, field, label, field... */
+article > form p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+article > form label {
+  color: var(--green);
+  font-size: 9px;
+  font-weight: bold;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+article > form input,
+article > form select {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  font-size: 11px;
+}
+
+/* ---------- 5. ACADEMIC TABLE (left column) ---------- */
+/* Green title bars for every section heading */
+article > section h2,
+aside section h2 {
+  margin: 0;
+  padding: 5px;
+  background: var(--green);
+  color: #fff;
+  font-size: 9px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse; /* merges double borders into one */
+  table-layout: fixed;       /* we control the column widths */
+}
+
+th,
+td {
+  height: 22px;
+  padding: 2px 3px;
+  border: 1px solid var(--line);
+  font-size: 8px;
+}
+
+/* Column headings: light gold background */
+thead th {
+  background: #fbf0c0;
+  color: var(--green);
+  text-transform: uppercase;
+}
+
+/* Subject names (row headings) */
+tbody th {
+  text-align: left;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+/* Every second row gets a light green stripe */
+tbody tr:nth-child(even) {
+  background: var(--green-light);
+}
+
+/* Column widths for the academic table */
+article > section thead th:nth-child(1) { width: 20%; }
+article > section thead th:nth-child(n+2):nth-child(-n+8) { width: 6%; }
+article > section thead th:nth-child(9) { width: 16%; }
+article > section thead th:nth-child(10) { width: 6%; }
+article > section thead th:nth-child(11) { width: 16%; }
+
+/* Turn the narrow headings sideways (Class Work, Exam, ... Signature) */
+article > section thead th:nth-child(n+2):nth-child(-n+8),
+article > section thead th:nth-child(10) {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  height: 85px;
+}
+
+/* TOTAL row in gold */
+tfoot th,
+tfoot td {
+  background: var(--gold);
+  border-color: #d9a900;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+/* Pass / Fail decision */
+article > section > form {
+  margin-top: 10px;
+}
+
+article > section > form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+article > section > form legend {
+  float: left;
+  padding: 0;
+  margin-right: 10px;
+}
+
+article > section > form label {
+  margin-right: 14px;
+}
+
+/* ---------- 6. RIGHT COLUMN (Affective, Psychomotor, Key) ---------- */
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+aside section h2 {
+  padding-bottom: 0;
+}
+
+/* the small line under each green title */
+aside section > p {
+  margin: 0;
+  padding: 1px 3px 4px;
+  background: var(--green);
+  color: #fff;
+  font-size: 7px;
+  text-align: center;
+}
+
+aside th,
+aside td {
+  height: 15px;
+  font-size: 7.5px;
+}
+
+aside thead th:first-child {
+  width: 52%;
+  text-align: left;
+}
+
+aside thead th:not(:first-child) {
+  text-align: center;
+  font-weight: bold;
+}
+
+/* Key to Ratings table */
+aside section:last-child td {
+  text-align: left;
+}
+
+/* ---------- 7. FOOTER: remarks + principal's signature ---------- */
+article > footer {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+footer form p {
+  margin: 0 0 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+footer label {
+  color: var(--green);
+  font-size: 9px;
+  font-weight: bold;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+footer textarea {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid #444;
+  background: transparent;
+  font: inherit;
+  resize: none;
+}
+
+footer figure {
+  margin: 0;
+  padding: 6px;
+  min-height: 60px;
+  background: var(--cream);
+  border: 1px solid #d9b800;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+footer figure img {
+  max-height: 35px;
+  width: auto;
+}
+
+footer figcaption {
+  width: 100%;
+  padding-top: 3px;
+  border-top: 1px solid #555;
+  color: var(--green);
+  font-size: 8px;
+  font-weight: bold;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---------- 8. ADD / DELETE SUBJECT CONTROLS (screen only) ---------- */
+#add-subject-form {
+  margin: 6px 0;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff3cd;
+  border: 1px dashed #d9a900;
+}
+
+#add-subject-form label {
+  font-weight: bold;
+}
+
+#add-subject-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+}
+
+#add-subject-form button {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--green);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.delete-btn {
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 3px;
+  background: #b3261e;
+  color: #fff;
+  font-size: 8px;
+  cursor: pointer;
+}
+
+/* ---------- 8b. INPUTS INSIDE TABLE CELLS ---------- */
+td input[type="number"],
+td input[type="text"] {
+  width: 100%;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 9px;
+  text-align: center;
+}
+
+/* highlight the box you are typing in */
+td input:focus {
+  background: #fffbe6;
+  outline: 2px solid var(--gold);
+}
+
+/* hide the tiny up/down arrows on number boxes */
+td input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+td input::-webkit-outer-spin-button,
+td input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Automatic cells (Total, Grade) look bold and green */
+td input[readonly] {
+  color: var(--green);
+  font-weight: bold;
+}
+
+/* A-E radio buttons sit in the middle of their cell */
+aside td {
+  text-align: center;
+}
+
+aside td input[type="radio"] {
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+/* ---------- 8c. TOOLBAR (screen only) ---------- */
+#toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: -16px -16px 16px;
+  padding: 8px 12px;
+  background: var(--green);
+  color: #fff;
+  font-size: 13px;
+}
+
+#toolbar a {
+  color: var(--gold);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+#toolbar p {
+  flex: 1;
+  min-width: 120px;
+  margin: 0;
+}
+
+#toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#toolbar button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--gold);
+  color: var(--green);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#toolbar button:disabled {
+  opacity: 0.6;
+}
+
+/* View-only mode (students): nothing can be clicked or changed */
+body.view-only article {
+  pointer-events: none;
+}
+
+body.view-only #add-subject-form,
+body.view-only .delete-btn,
+body.view-only td:has(> .delete-btn),
+body.view-only article > section thead th:nth-child(11) {
+  display: none;
+}
+
+/* ---------- 9. PRINT RULES ---------- */
+@page {
+  size: A4;
+  margin: 6mm;
+}
+
+@media print {
+  /* force colours to print (browsers skip backgrounds by default) */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    padding: 0;
+    background: #fff;
+  }
+
+  article {
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+  }
+
+  /* hide the editing tools from the printed card */
+  #toolbar,
+  #add-subject-form,
+  .delete-btn,
+  td:has(> .delete-btn),
+  article > section thead th:nth-child(11) {
+    display: none;
+  }
+}

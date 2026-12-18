@@ -1,0 +1,48 @@
+// =========================================================
+// firestore.rules
+// Paste this into: Firebase console > Firestore Database > Rules > Publish
+// THESE RULES are the real security. Hiding a page is not security.
+// =========================================================
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: is someone logged in?
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper: look up the logged-in person's role in the "users" collection
+    function isTeacher() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
+    }
+
+    // USERS: one document per person  { role, name, studentId }
+    match /users/{uid} {
+      // You can read your own profile. Teachers can read all profiles.
+      allow read: if isSignedIn() && (request.auth.uid == uid || isTeacher());
+
+      // Teachers may create/edit STUDENT profiles only.
+      // Nobody can make a teacher from the website. Teachers are added by hand.
+      allow create: if isTeacher() && request.resource.data.role == 'student';
+      allow update: if isTeacher()
+                    && resource.data.role == 'student'
+                    && request.resource.data.role == 'student';
+    }
+
+    // REPORT CARDS (we use this in the next step)
+    match /reportCards/{cardId} {
+      // Teachers read everything. A student reads ONLY their own card,
+      // and only after the teacher ticks "Published".
+      allow read: if isTeacher()
+                  || (isSignedIn()
+                      && resource.data.studentUid == request.auth.uid
+                      && resource.data.published == true);
+
+      // Only teachers can create or change results.
+      allow write: if isTeacher();
+    }
+  }
+}

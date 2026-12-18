@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal</title>
+
+  <style>
+    body { margin: 0; padding: 16px; background: #e6f1e6; font-family: Arial, sans-serif; }
+    header, main { max-width: 480px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; }
+    h1 { margin: 0; flex: 1; color: #14532d; font-size: 22px; }
+    #welcome { width: 100%; margin: 0; font-weight: bold; }
+    section { padding: 16px; background: #fff; border: 3px solid #14532d; }
+    h2 { margin: 0 0 8px; color: #14532d; font-size: 17px; }
+    label { display: block; margin: 12px 0 4px; font-weight: bold; color: #14532d; }
+    select, input[type="text"] { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #b7ccb7; background: #fff; }
+    button { padding: 10px 16px; border: 0; background: #14532d; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+    form button { width: 100%; margin-top: 16px; padding: 12px; }
+    #logout { background: #b3261e; }
+    #message { min-height: 1.4em; margin: 10px 0 0; color: #b3261e; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Teacher Portal</h1>
+    <button type="button" id="logout">Log out</button>
+    <p id="welcome">Checking login...</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Open a report card</h2>
+
+      <form id="open-form">
+        <label for="student-select">Student</label>
+        <select id="student-select" required>
+          <option value="">Loading students...</option>
+        </select>
+
+        <label for="term-select">Term</label>
+        <select id="term-select" required>
+          <option value="First Term">First Term</option>
+          <option value="Second Term">Second Term</option>
+          <option value="Third Term">Third Term</option>
+        </select>
+
+        <label for="session">Session</label>
+        <input type="text" id="session" placeholder="2026/2027"
+               pattern="[0-9]{4}/[0-9]{4}" title="Example: 2026/2027" required>
+
+        <button type="submit">Open report card</button>
+        <p id="message" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { requireRole, logout } from "./auth.js";
+    import { db } from "./firebase-config.js";
+    import {
+      collection,
+      query,
+      where,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const welcome = document.getElementById("welcome");
+    const studentSelect = document.getElementById("student-select");
+    const sessionInput = document.getElementById("session");
+    const form = document.getElementById("open-form");
+    const message = document.getElementById("message");
+
+    document.getElementById("logout").addEventListener("click", logout);
+
+    // Guess the current school session (a new one starts in September)
+    function guessSession() {
+      const now = new Date();
+      const year = now.getFullYear();
+      if (now.getMonth() >= 8) return year + "/" + (year + 1);
+      return (year - 1) + "/" + year;
+    }
+
+    // Fill the Student list from the database
+    async function loadStudents() {
+      try {
+        const snapshot = await getDocs(
+          query(collection(db, "users"), where("role", "==", "student"))
+        );
+
+        const students = [];
+        snapshot.forEach(function (item) {
+          students.push({ uid: item.id, data: item.data() });
+        });
+        students.sort(function (a, b) {
+          return (a.data.name || "").localeCompare(b.data.name || "");
+        });
+
+        studentSelect.innerHTML = "";
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = students.length ? "Choose a student" : "No students yet";
+        studentSelect.appendChild(first);
+
+        students.forEach(function (student) {
+          const option = document.createElement("option");
+          option.value = student.uid;
+          option.textContent =
+            (student.data.name || "No name") +
+            (student.data.studentId ? " (" + student.data.studentId + ")" : "");
+          studentSelect.appendChild(option);
+        });
+      } catch (error) {
+        message.textContent = "Could not load students. Check your internet.";
+      }
+    }
+
+    // Only teachers get past this line
+    requireRole("teacher", function (user, profile) {
+      welcome.textContent = "Welcome, " + profile.name;
+      sessionInput.value = guessSession();
+      loadStudents();
+    });
+
+    // "Open report card" button
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const url =
+        "report-card.html" +
+        "?student=" + encodeURIComponent(studentSelect.value) +
+        "&term=" + encodeURIComponent(document.getElementById("term-select").value) +
+        "&session=" + encodeURIComponent(sessionInput.value.trim());
+
+      window.location.href = url;
+    });
+  </script>
+</body>
+</html>
