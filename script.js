@@ -67,8 +67,10 @@ function makeScoreInputs(row) {
       input.type = "text";
     }
 
-    // Total Score and Grade are worked out by the computer
-    if (index === 2 || index === 5) input.readOnly = true;
+    // Total, Class Average, T Score, Grade and Position are worked out by the
+    // computer (Class Average, T Score and Position come from the teacher
+    // page > Class results), so nobody types them by hand.
+    if ([2, 3, 4, 5, 6].includes(index)) input.readOnly = true;
 
     input.setAttribute("aria-label", subjectName + " " + cellLabels[index]);
     cell.appendChild(input);
@@ -243,6 +245,7 @@ addForm.addEventListener("submit", function (event) {
   if (name === "") return;
   addSubject(name);
   newSubjectInput.value = "";
+  document.dispatchEvent(new Event("card-changed")); // refresh Quick entry
 });
 
 // "Delete" buttons
@@ -251,6 +254,7 @@ subjectList.addEventListener("click", function (event) {
     if (confirm("Delete this subject?")) {
       event.target.closest("tr").remove();
       calculateTotals(); // totals change when a subject is removed
+      document.dispatchEvent(new Event("card-changed")); // refresh Quick entry
     }
   }
 });
