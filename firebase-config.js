@@ -1,28 +1,21 @@
-// =========================================================
-// firebase-config.js
-// Connects your website to Firebase.
-// Paste YOUR values from the Firebase console where it says PASTE_HERE.
-// (These values are not secret. Your security comes from firestore.rules.)
-// =========================================================
+// firebase-config.js - connects the website to Firebase
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE"
+  apiKey: "AIzaSyC1snNPhdqyAGYc5DmcLCXbkMwKy_uldYA",
+  authDomain: "school-results-7f5f1.firebaseapp.com",
+  projectId: "school-results-7f5f1",
+  storageBucket: "school-results-7f5f1.firebasestorage.app",
+  messagingSenderId: "327579584222",
+  appId: "1:327579584222:web:878fe1cc6aa022574c244f"
 };
 
 const app = initializeApp(firebaseConfig);
 
-export const auth = getAuth(app); // handles logins
-export const db = getFirestore(app); // the database
+export const auth = getAuth(app);
+export const db = getFirestore(app);
 
-// Students log in with a Student ID, not an email.
-// Firebase needs an email, so we quietly add this ending to the ID.
-// Example: student ID "nwis001" becomes "nwis001@students.nwis.school"
+// Students log in with an ID; this ending turns it into an email
 export const STUDENT_EMAIL_DOMAIN = "students.nwis.school";
