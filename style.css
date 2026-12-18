@@ -520,6 +520,96 @@ body.view-only article > section thead th:nth-child(11) {
   display: none;
 }
 
+/* ---------- 8d. QUICK ENTRY (teachers, screen only) ---------- */
+#quick-entry {
+  max-width: 210mm;
+  margin: 0 auto 16px;
+  background: #fff;
+  border: 3px solid var(--green);
+  font-size: 14px;
+}
+
+#quick-entry > summary {
+  padding: 12px;
+  background: var(--green);
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#quick-body {
+  padding: 12px;
+}
+
+#quick-summary {
+  margin: 0 0 12px;
+  padding: 10px;
+  background: var(--cream);
+  border-left: 6px solid var(--gold);
+  font-weight: bold;
+}
+
+#quick-entry fieldset {
+  margin: 0 0 14px;
+  padding: 10px;
+  border: 1px solid var(--line);
+}
+
+#quick-entry legend {
+  padding: 0 6px;
+  color: var(--green);
+  font-weight: bold;
+}
+
+#quick-entry label {
+  display: block;
+  margin: 8px 0;
+  color: var(--green);
+  font-weight: bold;
+}
+
+/* 16px text stops phones from zooming in when you tap a box */
+#quick-entry input,
+#quick-entry select,
+#quick-entry textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+#quick-entry output {
+  display: block;
+  margin-top: 6px;
+  color: var(--green);
+  font-weight: bold;
+}
+
+/* Class Work and Exam side by side */
+.quick-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+}
+
+/* Ratings in two columns on a phone, more on wide screens */
+#quick-entry fieldset.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 12px;
+}
+
+#quick-entry fieldset.quick-grid legend {
+  grid-column: 1 / -1;
+}
+
 /* ---------- 9. PRINT RULES ---------- */
 @page {
   size: A4;
@@ -552,10 +642,12 @@ body.view-only article > section thead th:nth-child(11) {
 
   /* hide the editing tools from the printed card */
   #toolbar,
+  #quick-entry,
   #add-subject-form,
   .delete-btn,
   td:has(> .delete-btn),
   article > section thead th:nth-child(11) {
     display: none;
   }
-}
+   }
+                                                           
