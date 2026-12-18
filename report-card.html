@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NWIS Terminal Report</title>
+  <title data-school-title="{shortName} Terminal Report">Terminal Report</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -34,12 +34,14 @@
 
       <!-- ============ 1. HEADER: logo, school name, titles ============ -->
       <header>
-        <img src="logo.png" alt="NWIS school logo" width="100">
+        <img src="logo.png" alt="School logo" width="100" data-school-logo>
 
         <hgroup>
-          <h1>New World International School</h1>
-          <p>Nung Ukot Itam, Itu L.G.A</p>
-          <p>Akwa Ibom State</p>
+          <!-- These 3 lines come from school-config.js.
+               Teachers can also tap and edit them on the card. -->
+          <h1 id="school-name" data-school="name">School name</h1>
+          <p id="school-line1" data-school="addressLine1"></p>
+          <p id="school-line2" data-school="addressLine2"></p>
         </hgroup>
 
         <h2>Continuous Assessment Record for Senior Secondary Schools</h2>
@@ -288,6 +290,7 @@
     </article>
   </main>
   <!-- script.js = scores, grades, totals. card.js = load and save. -->
+  <script src="school-config.js"></script>
   <script src="script.js"></script>
   <script src="entry.js"></script>
   <script type="module" src="card.js"></script>
