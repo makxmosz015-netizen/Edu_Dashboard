@@ -21,7 +21,11 @@
     button:disabled { opacity: 0.6; }
     #logout, .danger { background: #b3261e; }
     .note { margin: 14px 0 0; font-size: 13px; color: #444; line-height: 1.4; }
-    #message, #add-message, #manage-message { min-height: 1.4em; margin: 10px 0 0; color: #b3261e; font-weight: bold; }
+    textarea { width: 100%; padding: 10px; font-size: 16px; font-family: inherit; border: 1px solid #b7ccb7; }
+    .secondary { margin-top: 10px; background: #444; }
+    pre { margin: 10px 0 0; padding: 10px; background: #f4f4f4; border: 1px solid #ccc; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+    ol.note { padding-left: 20px; }
+    #message, #add-message, #manage-message, #class-message, #bulk-message, #reset-message, #pw-message { min-height: 1.4em; margin: 10px 0 0; color: #b3261e; font-weight: bold; }
   </style>
 </head>
 
@@ -59,6 +63,37 @@
       </form>
     </section>
 
+    <!-- 1b. CLASS RESULTS -->
+    <section>
+      <h2>Class results</h2>
+      <p class="note">
+        Works out Class Average, T Score and Position for every student in a class
+        and saves them on the report cards. Run it after all scores are saved, and
+        again whenever a score changes.
+      </p>
+
+      <form id="class-form">
+        <label for="class-select">Class</label>
+        <select id="class-select" required>
+          <option value="">Loading classes...</option>
+        </select>
+
+        <label for="class-term">Term</label>
+        <select id="class-term" required>
+          <option value="First Term">First Term</option>
+          <option value="Second Term">Second Term</option>
+          <option value="Third Term">Third Term</option>
+        </select>
+
+        <label for="class-session">Session</label>
+        <input type="text" id="class-session" placeholder="2026/2027"
+               pattern="[0-9]{4}/[0-9]{4}" title="Example: 2026/2027" required>
+
+        <button type="submit">Calculate class results</button>
+        <p id="class-message" role="alert"></p>
+      </form>
+    </section>
+
     <!-- 2. ADD A STUDENT -->
     <section>
       <h2>Add a student</h2>
@@ -81,6 +116,35 @@
         <button type="submit">Add student</button>
         <p id="add-message" role="alert"></p>
       </form>
+    </section>
+
+    <!-- 2b. ADD MANY STUDENTS -->
+    <section>
+      <h2>Add many students</h2>
+      <p class="note">
+        One student per line: <strong>Full name, Student ID, Class</strong> (the class
+        is optional). You can paste straight from a spreadsheet. Passwords are made
+        for you and shown only once, so copy them.
+      </p>
+
+      <form id="bulk-form">
+        <label for="bulk-text">Student list</label>
+        <textarea id="bulk-text" rows="8" required
+                  placeholder="Ada Okon, nwis101, SS 2A&#10;Emeka Udo, nwis102, SS 2A"></textarea>
+
+        <button type="submit">Add all students</button>
+        <p id="bulk-message" role="alert"></p>
+      </form>
+
+      <article id="bulk-output" hidden>
+        <h2>New logins (copy these now)</h2>
+        <pre id="bulk-result"></pre>
+        <button type="button" id="bulk-copy" class="secondary">Copy list</button>
+        <button type="button" id="bulk-download" class="secondary">Download CSV file</button>
+
+        <h2>Not added</h2>
+        <pre id="bulk-skipped"></pre>
+      </article>
     </section>
 
     <!-- 3. REMOVE A STUDENT -->
@@ -107,10 +171,58 @@
         cards. This cannot be undone.
       </p>
     </section>
+    <!-- 4. RESET A STUDENT'S PASSWORD -->
+    <section>
+      <h2>Reset a student's password</h2>
+      <p class="note">
+        The website cannot change another person's password directly (Firebase does
+        not allow it). So a reset has two short steps:
+      </p>
+      <ol class="note">
+        <li>In Firebase open <strong>Authentication &rarr; Users</strong>, find the
+            student's login (their Student ID followed by @students.nwis.school),
+            tap <strong>&#8942; &rarr; Delete account</strong>.</li>
+        <li>Come back here, choose the student, type a new password and tap
+            <strong>Finish password reset</strong>. Their report cards are moved to
+            the new login automatically.</li>
+      </ol>
+
+      <form id="reset-form">
+        <label for="reset-select">Student</label>
+        <select id="reset-select" required>
+          <option value="">Loading students...</option>
+        </select>
+
+        <label for="reset-password">New password (at least 6 characters)</label>
+        <input type="text" id="reset-password" minlength="6" autocomplete="off" required>
+
+        <button type="submit">Finish password reset</button>
+        <p id="reset-message" role="alert"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>Change my password</h2>
+
+      <form id="password-form">
+        <label for="my-current">Current password</label>
+        <input type="password" id="my-current" autocomplete="current-password" required>
+
+        <label for="my-new">New password (at least 6 characters)</label>
+        <input type="password" id="my-new" autocomplete="new-password" minlength="6" required>
+
+        <label for="my-confirm">Type the new password again</label>
+        <input type="password" id="my-confirm" autocomplete="new-password" minlength="6" required>
+
+        <button type="submit">Change password</button>
+        <p id="pw-message" role="alert"></p>
+      </form>
+    </section>
   </main>
 
   <script type="module">
-    import { requireRole, logout } from "./auth.js";
+    import { requireRole, logout, changePassword, passwordErrorMessage } from "./auth.js";
+    import { calculateClassResults } from "./class-stats.js";
     import { db, STUDENT_EMAIL_DOMAIN } from "./firebase-config.js";
     import {
       initializeApp,
@@ -119,6 +231,7 @@
     import {
       getAuth,
       createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
@@ -129,12 +242,15 @@
       doc,
       setDoc,
       updateDoc,
-      deleteDoc
+      deleteDoc,
+      writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const welcome = document.getElementById("welcome");
     const studentSelect = document.getElementById("student-select");
     const manageSelect = document.getElementById("manage-select");
+    const resetSelect = document.getElementById("reset-select");
+    const classSelect = document.getElementById("class-select");
     const sessionInput = document.getElementById("session");
     const form = document.getElementById("open-form");
     const message = document.getElementById("message");
@@ -177,6 +293,8 @@
 
       // "Remove a student" shows everyone
       fillSelect(manageSelect, allStudents);
+      fillSelect(resetSelect, current);
+      fillClassList(current);
       updateStatusButton();
     }
 
@@ -212,6 +330,7 @@
     requireRole("teacher", function (user, profile) {
       welcome.textContent = "Welcome, " + profile.name;
       sessionInput.value = guessSession();
+      document.getElementById("class-session").value = guessSession();
       loadStudents();
     });
 
@@ -382,19 +501,34 @@
       deleteButton.disabled = false;
     });
 
-    // ---------- OPEN A REPORT CARD ----------
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
+    // ---------- CLASS RESULTS ----------
+    // Fill the Class list from the classes your students belong to
+    function fillClassList(students) {
+      const names = [];
+      students.forEach(function (student) {
+        const name = (student.data.class || "").trim();
+        if (name && !names.includes(name)) names.push(name);
+      });
+      names.sort();
 
-      const url =
-        "report-card.html" +
-        "?student=" + encodeURIComponent(studentSelect.value) +
-        "&term=" + encodeURIComponent(document.getElementById("term-select").value) +
-        "&session=" + encodeURIComponent(sessionInput.value.trim());
+      classSelect.innerHTML = "";
 
-      window.location.href = url;
-    });
-  </script>
-</body>
-  </html>
-  
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = names.length
+        ? "Choose a class"
+        : "No classes yet (give your students a class)";
+      classSelect.appendChild(first);
+
+      names.forEach(function (name) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        classSelect.appendChild(option);
+      });
+    }
+
+    const classForm = document.getElementById("class-form");
+    const classMessage = document.getElementById("class-message");
+
+    classForm.addE
