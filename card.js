@@ -70,6 +70,12 @@ function collectCard() {
   const decisionBox = document.querySelector('input[name="decision"]:checked');
 
   return {
+    // the school name and address as shown on this card (teachers can edit them)
+    header: {
+      name: document.getElementById("school-name").textContent.trim(),
+      line1: document.getElementById("school-line1").textContent.trim(),
+      line2: document.getElementById("school-line2").textContent.trim()
+    },
     info: info,
     subjects: subjects,
     ratings: ratings,
@@ -81,6 +87,14 @@ function collectCard() {
 
 // ---------- PUT a saved object back onto the card ----------
 function fillCard(data) {
+  // 0. School name and address saved on this card (older cards have none,
+  //    so they keep the settings from school-config.js)
+  if (data.header) {
+    if (data.header.name) document.getElementById("school-name").textContent = data.header.name;
+    if (data.header.line1 !== undefined) document.getElementById("school-line1").textContent = data.header.line1;
+    if (data.header.line2 !== undefined) document.getElementById("school-line2").textContent = data.header.line2;
+  }
+
   // 1. Student information
   const info = data.info || {};
   infoIds.forEach(function (id) {
@@ -163,6 +177,16 @@ function fitToScreen() {
 
 // ---------- TEACHER mode ----------
 async function startTeacher(user) {
+  // Teachers can tap the school name and address on the card and change them
+  ["school-name", "school-line1", "school-line2"].forEach(function (id) {
+    const line = document.getElementById(id);
+    line.contentEditable = "plaintext-only";
+    line.classList.add("editable-line");
+    line.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") event.preventDefault(); // keep it on one line
+    });
+  });
+
   const studentUid = params.get("student");
   const termName = params.get("term");
   const session = params.get("session");
