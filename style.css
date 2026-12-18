@@ -650,3 +650,15 @@ body.view-only article > section thead th:nth-child(11) {
     display: none;
   }
 }
+
+
+/* ---------- Editable school name (teachers only, never printed) ---------- */
+@media screen {
+  .editable-line {
+    outline: 1px dashed #14532d;
+    outline-offset: 2px;
+    min-height: 1em;
+    cursor: text;
+  }
+  .editable-line:empty::before { content: "tap to type"; color: #999; }
+}
