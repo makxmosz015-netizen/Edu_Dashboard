@@ -542,6 +542,12 @@ body.view-only article > section thead th:nth-child(11) {
     width: 100%;
     min-height: 0;
     margin: 0;
+    zoom: 1 !important; /* ignore the phone "fit to screen" shrinking */
+  }
+
+  /* never split a table row across two pages */
+  tr {
+    break-inside: avoid;
   }
 
   /* hide the editing tools from the printed card */
