@@ -24,6 +24,12 @@ const backLink = document.getElementById("back-link");
 // Helpers shared by script.js
 const tools = window.reportCard;
 
+// Position, No. in Class and Class Average are worked out for the whole class
+// (teacher page > Class results), so nobody types them by hand.
+["position", "no-in-class", "class-average"].forEach(function (id) {
+  document.getElementById(id).readOnly = true;
+});
+
 // The ids of the boxes in the student information area
 const infoIds = [
   "name", "class", "no-in-class", "sex", "position",
@@ -131,6 +137,9 @@ function fillCard(data) {
 
   // The browser uses the page title as the PDF file name
   document.title = ("Report Card - " + (info.name || "") + " - " + (info.term || "")).trim();
+
+  // Tell Quick entry to rebuild itself from this card
+  document.dispatchEvent(new Event("card-changed"));
 }
 
 // ---------- VIEW ONLY mode (students) ----------
@@ -185,6 +194,7 @@ async function startTeacher(user) {
       if (student.class) document.getElementById("class").value = student.class;
       document.getElementById("term").value = termName + " " + session;
       status.textContent = termName + " " + session + " (new card)";
+      document.dispatchEvent(new Event("card-changed"));
     }
   } catch (error) {
     status.textContent = "Could not load this card. Check your internet.";
@@ -222,8 +232,7 @@ async function startStudent() {
   saveButton.hidden = true;
   backLink.href = "student.html";
   makeReadOnly();
-  fitToScreen();
-  window.addEventListener("resize", fitToScreen);
+  document.getElementById("quick-entry").hidden = true; // students have no Quick entry
 
   const cardId = params.get("card");
   if (!cardId) {
@@ -264,10 +273,14 @@ document.getElementById("download-btn").addEventListener("click", function () {
 
 // ---------- START: see who is logged in ----------
 requireLogin(function (user, profile) {
+  // Shrink the A4 card to fit the phone screen (pinch to zoom in)
+  fitToScreen();
+  window.addEventListener("resize", fitToScreen);
+
   if (profile.role === "teacher") {
     startTeacher(user);
   } else {
     startStudent();
   }
 });
-      
+                     
