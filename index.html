@@ -68,6 +68,68 @@
     }
     main a:hover, main a:focus { background: #0f3f22; }
 
+
+    [hidden] { display: none !important; }
+
+    /* ---------- Pop-ups (dialog) ---------- */
+    dialog {
+      width: min(92vw, 400px);
+      max-height: 88vh;
+      padding: 22px;
+      box-sizing: border-box;
+      border: 3px solid #14532d;
+      border-top-color: #f5c518;
+      background: #fff;
+      color: #1c2b1c;
+      font-family: Arial, sans-serif;
+    }
+    dialog::backdrop { background: rgba(20, 40, 20, 0.55); }
+    dialog h2 { margin: 0 0 8px; color: #14532d; font-size: 20px; }
+    dialog p { margin: 0 0 14px; color: #4a5d4a; font-size: 14px; line-height: 1.5; }
+    dialog label { display: block; margin: 12px 0 4px; font-weight: bold; color: #14532d; font-size: 14px; }
+    dialog input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border: 1px solid #b7ccb7; }
+    dialog button, dialog a.button {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 12px;
+      padding: 13px;
+      border: 0;
+      background: #14532d;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    dialog button.quiet { background: #fff; color: #14532d; border: 2px solid #b7ccb7; }
+    dialog button:disabled { opacity: 0.6; }
+    dialog .message { min-height: 1.3em; margin: 10px 0 0; color: #b3261e; font-weight: bold; }
+    dialog .message.good { color: #14532d; }
+
+    dialog a.help { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; color: #14532d; font-weight: bold; text-decoration: none; }
+    dialog a.help svg { width: 22px; height: 22px; }
+
+    /* Help button */
+    aside { margin-top: 20px; text-align: center; }
+    aside a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border: 2px solid #14532d;
+      border-radius: 999px;
+      background: #fff;
+      color: #14532d;
+      font-size: 14px;
+      font-weight: bold;
+      text-decoration: none;
+      box-shadow: 0 3px 10px rgba(20, 83, 45, 0.12);
+    }
+    aside a:hover, aside a:focus { background: #f2faf2; }
+    aside svg { width: 26px; height: 26px; flex: none; }
+
     footer { margin-top: 20px; text-align: center; }
     footer p { margin: 0; }
     footer p:first-child { color: #14532d; font-size: 12px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
@@ -90,14 +152,51 @@
     <section>
       <h2>Welcome to the School Portal</h2>
       <p>Access your student or teacher account to view or manage report cards.</p>
-      <a href="login.html">Log In &rarr;</a>
+      <a href="login.html" id="login-link">Log In &rarr;</a>
     </section>
   </main>
+
+  <aside>
+    <!-- Help button: the address comes from school-config.js (supportWhatsapp) -->
+    <a data-school-link="supportWhatsapp" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#25d366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/>
+        <path fill="#fff" d="M8.2 7.5c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.2.3 0 .6.4.7 1.2 1.6 2.2 2.1.3.1.5.1.6-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.2.1.4.2.4.4 0 .3-.1 1-.6 1.4-.5.5-1.2.7-2 .6-1.2-.2-2.6-.8-4-2.2-1.4-1.4-2.1-2.8-2.3-3.9-.1-.8.1-1.600.5-2.100z"/>
+      </svg>
+      Chat with us on WhatsApp
+    </a>
+  </aside>
 
   <footer>
     <p data-school="poweredBy"></p>
     <p data-school="tagline"></p>
   </footer>
+
+
+  <!-- ===== Pop-up 1: Login with PIN ===== -->
+  <dialog id="pin-dialog" aria-labelledby="pin-title">
+    <h2 id="pin-title">Login with PIN</h2>
+    <p>Enter the PIN your school received to continue to the student and teacher login page.</p>
+    <form id="pin-form">
+      <label for="pin-input">School PIN</label>
+      <input type="text" id="pin-input" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <p class="message" id="pin-message" role="alert"></p>
+      <button type="submit" id="pin-submit">Continue</button>
+      <button type="button" class="quiet" id="pin-cancel">Cancel</button>
+    </form>
+  </dialog>
+
+  <!-- ===== Pop-up 2: result (not subscribed / expired / no connection) ===== -->
+  <dialog id="result-dialog" aria-labelledby="result-title">
+    <h2 id="result-title">Not subscribed</h2>
+    <p id="result-text"></p>
+    <a class="help" data-school-link="supportWhatsapp" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25d366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+      Contact us on WhatsApp
+    </a>
+    <button type="button" id="result-retry">Try again</button>
+    <button type="button" class="quiet" id="result-close">Close</button>
+  </dialog>
 
   <!-- 1. Fills in the school name, address, title and footer from school-config.js -->
   <script src="school-config.js"></script>
@@ -123,5 +222,8 @@
       picture.src = school.logo;
     })();
   </script>
+
+  <!-- 3. PIN pop-up -->
+  <script type="module" src="home.js"></script>
 </body>
 </html>
