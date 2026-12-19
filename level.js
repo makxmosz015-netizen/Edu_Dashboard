@@ -37,6 +37,58 @@
     return "nursery";
   }
 
+
+  // ---------- Which SUBJECT LIST fits this class? (see subject-lists.js) ----------
+  function subjectKeyOf(className) {
+    var level = levelOf(className);
+    if (level === "none") return null;
+    if (level !== "primary") return level; // junior, senior or nursery
+
+    // Primary 1-3 and Primary 4-6 have different lists
+    var text = className.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var digit = text.match(/([0-9])/);
+    return digit && Number(digit[1]) >= 4 ? "primaryUpper" : "primaryLower";
+  }
+
+  // Replace the subjects on the card with this class's list.
+  // Scores already typed are kept, even for subjects that are not on the list.
+  function loadSubjectsForClass() {
+    var lists = window.SUBJECT_LISTS;
+    var tools = window.reportCard;
+    var key = subjectKeyOf(classBox.value);
+    if (!lists || !tools || !key || !lists[key]) return false;
+
+    // 1. remember what is on the card now
+    var old = {};
+    tools.subjectList.querySelectorAll("tr").forEach(function (row) {
+      var values = [];
+      row.querySelectorAll("input").forEach(function (input) { values.push(input.value); });
+      old[row.querySelector("th").textContent] = values;
+    });
+
+    // 2. start fresh with the class list
+    tools.subjectList.innerHTML = "";
+    var names = lists[key].slice();
+    Object.keys(old).forEach(function (name) {
+      var hasScores = old[name].slice(0, 2).some(function (v) { return v !== ""; });
+      if (hasScores && names.indexOf(name) === -1) names.push(name);
+    });
+    names.forEach(function (name) { tools.addSubject(name); });
+
+    // 3. put the old scores back
+    tools.subjectList.querySelectorAll("tr").forEach(function (row) {
+      var values = old[row.querySelector("th").textContent];
+      if (!values) return;
+      row.querySelectorAll("input").forEach(function (input, index) {
+        if (values[index] !== undefined) input.value = values[index];
+      });
+    });
+
+    tools.calculateTotals();
+    document.dispatchEvent(new Event("card-changed"));
+    return true;
+  }
+
   function update() {
     var titles = (window.SCHOOL && window.SCHOOL.levelTitles) || defaults;
     var level = levelOf(classBox.value);
@@ -51,4 +103,6 @@
   update();
 
   window.levelOf = levelOf; // handy for testing
+  window.subjectKeyOf = subjectKeyOf;
+  window.loadSubjectsForClass = loadSubjectsForClass;
 })();
