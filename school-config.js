@@ -8,7 +8,7 @@ window.SCHOOL = {
   shortName: "NWIS",                           // used in page titles
   addressLine1: "Nung Ukot Itam, Itu L.G.A",   // first line under the name
   addressLine2: "Akwa Ibom State",             // second line under the name
-  logo: "NWISlogo.png",                            // the school logo file
+  logo: "logo.png",                            // the school logo file
   signature: "principal-signature.png",        // principal's signature picture ("" = none)
   stamp: "school-stamp.png",                   // school stamp picture ("" = none)
   // The heading on the report card depends on the student's Class.
@@ -19,6 +19,8 @@ window.SCHOOL = {
     primary: "Continuous Assessment Record for Primary Schools",
     nursery: "Continuous Assessment Record for Nursery Schools"
   },
+  // Help / feedback link shown on the home page (your WhatsApp). "" hides it.
+  supportWhatsapp: "https://wa.me/2348167848232?text=Hello!%20Thanks%20for%20contacting%20us.%20Please%20let%20us%20know%20how%20we%20can%20assist%20you.%F0%9F%91%8D",
   poweredBy: "Eskx Software",                  // small line at the bottom of the home page
   tagline: "Powering digital school experiences"
 };
@@ -49,6 +51,13 @@ window.SCHOOL = {
   document.querySelectorAll("img[data-school-logo]").forEach(function (image) {
     image.src = s.logo;
     image.alt = s.name + " logo";
+  });
+
+  // Links: <a data-school-link="supportWhatsapp"> gets its address from the settings.
+  // If the setting is empty the link is hidden.
+  document.querySelectorAll("a[data-school-link]").forEach(function (link) {
+    var url = s[link.getAttribute("data-school-link")];
+    if (url) { link.href = url; } else { link.hidden = true; }
   });
 
   // Signature and stamp pictures on the report card.
