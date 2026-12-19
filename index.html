@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-school-title="{name} Portal">School Portal</title>
+  <meta name="description" content="School portal: students and teachers log in to view or manage report cards.">
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      box-sizing: border-box;
+      background: #eef6ee;
+      font-family: Arial, sans-serif;
+      color: #1c2b1c;
+    }
+    header { text-align: center; }
+    header figure { margin: 0 auto 12px; }
+
+    /* The logo box: shows the logo picture, or the school's initials if there is no picture */
+    #logo-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 2px solid #14532d;
+      border-radius: 16px;
+      background: #fff;
+      color: #14532d;
+      font-size: 28px;
+      font-weight: bold;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.15);
+    }
+    #logo-box img { width: 100%; height: 100%; object-fit: contain; }
+
+    h1 { margin: 0; color: #14532d; font-size: 28px; letter-spacing: 0.5px; text-transform: uppercase; }
+    header p { margin: 4px 0 0; color: #4a5d4a; font-size: 14px; text-transform: uppercase; }
+    header h1 + p { margin-top: 10px; }
+
+    main { width: 100%; max-width: 420px; margin-top: 24px; }
+    main section {
+      padding: 28px 22px;
+      text-align: center;
+      background: #fff;
+      border: 3px solid #14532d;
+      border-top-color: #f5c518;
+      box-shadow: 0 6px 20px rgba(20, 83, 45, 0.12);
+    }
+    h2 { margin: 0 0 8px; color: #14532d; font-size: 22px; }
+    main p { margin: 0 0 20px; color: #4a5d4a; font-size: 14px; line-height: 1.5; }
+    main a {
+      display: block;
+      padding: 14px;
+      background: #14532d;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    main a:hover, main a:focus { background: #0f3f22; }
+
+    footer { margin-top: 20px; text-align: center; }
+    footer p { margin: 0; }
+    footer p:first-child { color: #14532d; font-size: 12px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+    footer p:last-child { margin-top: 3px; color: #6b7d6b; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <figure>
+      <!-- the logo comes from school-config.js; if it is missing, initials show instead -->
+      <p id="logo-box"></p>
+    </figure>
+    <h1 data-school="name">School name</h1>
+    <p data-school="addressLine1"></p>
+    <p data-school="addressLine2"></p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Welcome to the School Portal</h2>
+      <p>Access your student or teacher account to view or manage report cards.</p>
+      <a href="login.html">Log In &rarr;</a>
+    </section>
+  </main>
+
+  <footer>
+    <p data-school="poweredBy"></p>
+    <p data-school="tagline"></p>
+  </footer>
+
+  <!-- 1. Fills in the school name, address, title and footer from school-config.js -->
+  <script src="school-config.js"></script>
+
+  <!-- 2. Logo: show the picture, or the school's initials if there is none -->
+  <script>
+    (function () {
+      var school = window.SCHOOL;
+      if (!school) return; // settings file not found: leave the page as it is
+      var box = document.getElementById("logo-box");
+      var short = (school.shortName || "").trim();
+      var initials = short && short.indexOf(" ") === -1
+        ? short.slice(0, 4).toUpperCase()
+        : (short || school.name || "").split(/\s+/).map(function (word) { return word.charAt(0); }).join("").slice(0, 4).toUpperCase();
+      box.textContent = initials;
+
+      var picture = new Image();
+      picture.alt = school.name + " logo";
+      picture.onload = function () {
+        box.textContent = "";
+        box.appendChild(picture);
+      };
+      picture.src = school.logo;
+    })();
+  </script>
+</body>
+</html>
