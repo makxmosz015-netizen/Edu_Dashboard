@@ -48,6 +48,10 @@
       ["class-stats.js", "calculateClassResults"],
       ["entry.js", "quick-body"],
       ["level.js", "loadSubjectsForClass"],
+      ["pin-hash.js", "hashPin"],
+      ["subscription.js", "checkAccess"],
+      ["gate.js", "pinIsOk"],
+      ["home.js", "result-dialog"],
       ["subject-lists.js", "primaryUpper"],
       ["script.js", "card-changed"],
       ["card.js", "card-changed"],
@@ -80,7 +84,9 @@
     const modules = [
       ["./firebase-config.js", ["auth", "db", "STUDENT_EMAIL_DOMAIN"]],
       ["./auth.js", ["login", "requireRole", "requireLogin", "logout", "changePassword", "passwordErrorMessage"]],
-      ["./class-stats.js", ["calculateClassResults", "ordinal"]]
+      ["./class-stats.js", ["calculateClassResults", "ordinal"]],
+      ["./pin-hash.js", ["makePin", "hashPin", "normalizePin"]],
+      ["./subscription.js", ["loadSubscription", "evaluate", "checkAccess", "markPinOk", "pinIsOk"]]
     ];
 
     for (const [path, names] of modules) {
