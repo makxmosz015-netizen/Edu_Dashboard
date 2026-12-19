@@ -13,9 +13,18 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Helper: is the school's subscription still running?
+    // The document  subscription / current  holds "validUntil".
+    // When that date has passed, EVERY rule below refuses, so nobody can
+    // read or change any data until the subscription is renewed.
+    // (If this document does not exist, everything is refused. Create it FIRST.)
+    function licensed() {
+      return get(/databases/$(database)/documents/subscription/current).data.validUntil > request.time;
+    }
+
     // Helper: look up the logged-in person's role in the "users" collection
     function isTeacher() {
-      return isSignedIn() &&
+      return isSignedIn() && licensed() &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
     }
 
@@ -26,14 +35,24 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('active', true) == true;
     }
 
+    // SUBSCRIPTION: anyone can READ it (the home page checks the PIN against it
+    // before login). NOBODY can change it from the website. Only the owner can,
+    // in the Firebase console.
+    match /subscription/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // USERS: one document per person  { role, name, studentId, class, active }
     match /users/{uid} {
       // You can read your own profile. Teachers can read all profiles.
-      allow read: if isSignedIn() && (request.auth.uid == uid || isTeacher());
+      allow read: if isSignedIn() && licensed() && (request.auth.uid == uid || isTeacher());
 
-      // Teachers may create/edit/delete STUDENT profiles only.
-      // Nobody can make a teacher from the website. Teachers are added by hand.
-      allow create: if isTeacher() && request.resource.data.role == 'student';
+      // Teachers may create student OR teacher profiles (the "Add a teacher" form).
+      // Editing and deleting are for STUDENT profiles only, so a teacher
+      // can never be changed or removed from the website. Do that in the console.
+      allow create: if isTeacher()
+                    && request.resource.data.role in ['student', 'teacher'];
       allow update: if isTeacher()
                     && resource.data.role == 'student'
                     && request.resource.data.role == 'student';
@@ -47,6 +66,7 @@ service cloud.firestore {
       // account is still active.
       allow read: if isTeacher()
                   || (isSignedIn()
+                      && licensed()
                       && resource.data.studentUid == request.auth.uid
                       && resource.data.published == true
                       && isActiveUser());
