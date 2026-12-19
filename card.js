@@ -177,6 +177,19 @@ function fitToScreen() {
 
 // ---------- TEACHER mode ----------
 async function startTeacher(user) {
+  // Button: load the subject list for the class typed on the card
+  const subjectsButton = document.getElementById("subjects-btn");
+  subjectsButton.hidden = false;
+  subjectsButton.addEventListener("click", function () {
+    if (!window.subjectKeyOf || !window.subjectKeyOf(document.getElementById("class").value)) {
+      alert("Type the student's Class first (for example SS 2A, JSS 1, Pri 4 or Nursery 2).");
+      return;
+    }
+    if (confirm("Replace the subjects with the list for this class? Scores already typed are kept.")) {
+      window.loadSubjectsForClass();
+    }
+  });
+
   // Teachers can tap the school name and address on the card and change them
   ["school-name", "school-line1", "school-line2"].forEach(function (id) {
     const line = document.getElementById(id);
@@ -218,6 +231,9 @@ async function startTeacher(user) {
       if (student.class) document.getElementById("class").value = student.class;
       document.getElementById("term").value = termName + " " + session;
       status.textContent = termName + " " + session + " (new card)";
+
+      // A NEW card starts with the subjects for the student's class
+      if (window.loadSubjectsForClass) window.loadSubjectsForClass();
       document.dispatchEvent(new Event("card-changed"));
     }
   } catch (error) {
