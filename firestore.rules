@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Subscription lock ----------
+    // True only when subscription/current exists and its end date is still in the future.
+    // To switch the lock OFF: delete "&& licensed()" from the rules below.
+    function licensed() {
+      return exists(/databases/$(database)/documents/subscription/current)
+        && get(/databases/$(database)/documents/subscription/current).data.validUntil > request.time;
+    }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // ---------- Subscription (PIN salt, hash, end date) ----------
+    // The home page reads this before login. Nobody can write from the app;
+    // you edit it in the Firebase console.
+    match /subscription/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ---------- Users (teachers and students) ----------
+    match /users/{userId} {
+      allow read, write: if signedIn() && licensed();
+    }
+
+    // ---------- Report cards ----------
+    match /reportCards/{cardId} {
+      allow read, write: if signedIn() && licensed();
+    }
+
+    // Everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
