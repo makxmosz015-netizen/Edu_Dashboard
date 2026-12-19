@@ -8,7 +8,7 @@ window.SCHOOL = {
   shortName: "NWIS",                           // used in page titles
   addressLine1: "Nung Ukot Itam, Itu L.G.A",   // first line under the name
   addressLine2: "Akwa Ibom State",             // second line under the name
-  logo: "logo.png",                            // the school logo file
+  logo: "NWISlogo.png",                            // the school logo file
   signature: "principal-signature.png",        // principal's signature picture ("" = none)
   stamp: "school-stamp.png",                   // school stamp picture ("" = none)
   // The heading on the report card depends on the student's Class.
