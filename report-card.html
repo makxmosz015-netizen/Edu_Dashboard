@@ -44,7 +44,8 @@
           <p id="school-line2" data-school="addressLine2"></p>
         </hgroup>
 
-        <h2>Continuous Assessment Record for Senior Secondary Schools</h2>
+        <!-- the words after "for" change with the student's Class (see level.js) -->
+        <h2 id="level-title">Continuous Assessment Record</h2>
         <h3>Terminal Report</h3>
         <p><em>Original</em></p>
       </header>
@@ -282,7 +283,9 @@
 
         <!-- <figure> + <figcaption> = a signature area with a label -->
         <figure>
-          <img src="principal-signature.png" alt="Principal's signature" width="120">
+          <!-- pictures come from school-config.js; hidden if not uploaded -->
+          <img data-school-image="stamp" alt="School stamp" hidden>
+          <img data-school-image="signature" alt="Principal's signature" hidden>
           <figcaption>Principal's Signature and Date</figcaption>
         </figure>
       </footer>
@@ -292,6 +295,7 @@
   <!-- script.js = scores, grades, totals. card.js = load and save. -->
   <script src="school-config.js"></script>
   <script src="script.js"></script>
+  <script src="level.js"></script>
   <script src="entry.js"></script>
   <script type="module" src="card.js"></script>
 </body>
