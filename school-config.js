@@ -8,7 +8,9 @@ window.SCHOOL = {
   shortName: "NWIS",                           // used in page titles
   addressLine1: "Nung Ukot Itam, Itu L.G.A",   // first line under the name
   addressLine2: "Akwa Ibom State",             // second line under the name
-  logo: "logo.png"                             // the school logo file
+  logo: "logo.png",                            // the school logo file
+  poweredBy: "Eskx Software",                  // small line at the bottom of the home page
+  tagline: "Powering digital school experiences"
 };
 
 // ---------------------------------------------------------
