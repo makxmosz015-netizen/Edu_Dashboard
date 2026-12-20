@@ -1,0 +1,41 @@
+/* =========================================================
+   watermark.css - school logo as a faint shadow background
+   Used by every page. Needs NWISlogo-watermark.png in the same folder.
+   To make it fainter or stronger, change the "opacity" numbers.
+   ========================================================= */
+
+/* ---------- All normal pages: one big logo behind everything ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none; /* taps and clicks go straight through */
+  background: url("NWISlogo-watermark.png") center / min(78vmin, 460px) no-repeat;
+  opacity: 0.08; /* 0 = invisible, 1 = solid */
+}
+
+/* ---------- The report card: logo in the middle of the A4 sheet ----------
+   This is part of the card itself, so it is also in the downloaded PDF. */
+article {
+  position: relative;
+}
+
+article::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: url("NWISlogo-watermark.png") center / 120mm no-repeat;
+  opacity: 0.1;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* When printing / saving as PDF, use only the card's own logo, not the page one */
+@media print {
+  body::before {
+    display: none;
+  }
+}
