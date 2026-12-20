@@ -1,11 +1,22 @@
 // =========================================================
 // home.js - the home page (index.html)
 //   "Log In" opens the PIN pop-up first.
-//     right PIN, subscription running  -> the login page
+//   A PIN looks like  NWIS-K7M2-X9QD :
+//     NWIS       = the school's code (finds the school and its own database)
+//     K7M2-X9QD  = the secret part (checked in that school's database)
+//     right PIN, subscription running  -> the login page (with the school's name and logo)
 //     wrong PIN                        -> "Not subscribed" pop-up
 //     right PIN, subscription ended    -> "Subscription expired" pop-up
 // =========================================================
 import { checkAccess, loadSubscription, evaluate, markPinOk } from "./subscription.js";
+import { useSchool, rememberSchool } from "./firebase-config.js";
+
+// Split "NWIS-K7M2-X9QD" into the school code and the secret part
+function splitPin(text) {
+  const match = String(text).trim().match(/^([A-Za-z0-9]+)[\s-]+(.+)$/);
+  if (!match) return null;
+  return { code: match[1].toLowerCase(), secret: match[2] };
+}
 
 const $ = function (id) { return document.getElementById(id); };
 
@@ -47,10 +58,15 @@ pinForm.addEventListener("submit", async function (event) {
   }
 
   $("pin-submit").disabled = true;
-  const answer = await checkAccess(pinInput.value);
+  const parts = splitPin(pinInput.value);
+  let answer = { result: "invalid" }; // no code, or an unknown school code = not subscribed
+  if (parts && useSchool(parts.code)) {
+    answer = await checkAccess(parts.secret);
+  }
   $("pin-submit").disabled = false;
 
   if (answer.result === "ok") {
+    rememberSchool(parts.code);
     markPinOk();
     window.location.href = "login.html";
     return;
