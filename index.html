@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-home>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-school-title="{name} Portal">School Portal</title>
+  <title data-school-title="{name}">School Portals</title>
   <meta name="description" content="School portal: students and teachers log in to view or manage report cards.">
 
   <style>
@@ -141,18 +141,18 @@
 <body>
   <header>
     <figure>
-      <!-- the logo comes from school-config.js; if it is missing, initials show instead -->
+      <!-- your brand logo comes from school-config.js (BRAND.logo); if it is missing, initials show instead -->
       <p id="logo-box"></p>
     </figure>
-    <h1 data-school="name">School name</h1>
+    <h1 data-school="name">School Portals</h1>
     <p data-school="addressLine1"></p>
     <p data-school="addressLine2"></p>
   </header>
 
   <main>
     <section>
-      <h2>Welcome to the School Portal</h2>
-      <p>Access your student or teacher account to view or manage report cards.</p>
+      <h2>Welcome</h2>
+      <p>Enter your school's PIN to open your school's student and teacher login.</p>
       <a href="login.html" id="login-link">Log In &rarr;</a>
     </section>
   </main>
@@ -177,10 +177,10 @@
   <!-- ===== Pop-up 1: Login with PIN ===== -->
   <dialog id="pin-dialog" aria-labelledby="pin-title">
     <h2 id="pin-title">Login with PIN</h2>
-    <p>Enter the PIN your school received to continue to the student and teacher login page.</p>
+    <p>Enter the PIN your school received, for example <strong>ABCD-K7M2-X9QD</strong>, to continue to your school's login page.</p>
     <form id="pin-form">
       <label for="pin-input">School PIN</label>
-      <input type="text" id="pin-input" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <input type="text" id="pin-input" placeholder="ABCD-K7M2-X9QD" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
       <p class="message" id="pin-message" role="alert"></p>
       <button type="submit" id="pin-submit">Continue</button>
       <button type="button" class="quiet" id="pin-cancel">Cancel</button>
