@@ -30,9 +30,11 @@
 
 <body>
   <header>
+    <img data-school-logo alt="" onerror="this.hidden = true" style="width:44px;height:44px;object-fit:contain">
     <h1>Student Portal</h1>
     <button type="button" id="logout">Log out</button>
     <p id="welcome">Checking login...</p>
+    <p data-school="name" style="flex-basis:100%;margin:0;color:#14532d;font-weight:bold"></p>
   </header>
 
   <main>
@@ -62,6 +64,7 @@
     </section>
   </main>
 
+  <script src="school-config.js"></script>
   <script type="module">
     import { requireRole, logout, changePassword, passwordErrorMessage } from "./auth.js";
     import { db } from "./firebase-config.js";
