@@ -8,7 +8,7 @@
 // =========================================================
 import { loadSubscription, evaluate, pinIsOk } from "./subscription.js";
 
-if (!pinIsOk()) {
+if (!pinIsOk() || !window.SCHOOL_CODE) {
   window.location.replace("index.html");
 } else {
   const result = await loadSubscription();
