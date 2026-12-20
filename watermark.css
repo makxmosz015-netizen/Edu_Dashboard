@@ -1,6 +1,7 @@
 /* =========================================================
-   watermark.css - school logo as a faint shadow background
-   Used by every page. Needs NWISlogo-watermark.png in the same folder.
+   watermark.css - the school's logo as a faint shadow background
+   The logo itself is set automatically by school-config.js (--wm-logo),
+   so every school gets its OWN logo here. Nothing to change per school.
    To make it fainter or stronger, change the "opacity" numbers.
    ========================================================= */
 
@@ -11,7 +12,7 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none; /* taps and clicks go straight through */
-  background: url("NWISlogo-watermark.png") center / min(78vmin, 460px) no-repeat;
+  background: var(--wm-logo, none) center / min(78vmin, 460px) no-repeat;
   opacity: 0.08; /* 0 = invisible, 1 = solid */
 }
 
@@ -27,7 +28,7 @@ article::before {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  background: url("NWISlogo-watermark.png") center / 120mm no-repeat;
+  background: var(--wm-logo, none) center / 120mm no-repeat;
   opacity: 0.1;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
