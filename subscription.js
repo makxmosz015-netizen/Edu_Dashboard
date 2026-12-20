@@ -18,6 +18,7 @@ const PIN_HOURS = 8;
 
 // Read the subscription document.
 export async function loadSubscription() {
+  if (!db) return { found: false, data: null, error: "no-school" };
   try {
     const snapshot = await getDoc(doc(db, "subscription", "current"));
     if (snapshot.exists()) return { found: true, data: snapshot.data() };
