@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal</title>
+
+  <style>
+    body { margin: 0; padding: 16px; background: #e6f1e6; font-family: Arial, sans-serif; }
+    header, main { max-width: 480px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; }
+    h1 { margin: 0; flex: 1; color: #14532d; font-size: 22px; }
+    #welcome { width: 100%; margin: 0; font-weight: bold; }
+    section { padding: 16px; background: #fff; border: 3px solid #14532d; }
+    section + section { margin-top: 16px; }
+    h2 { margin: 0 0 8px; color: #14532d; font-size: 17px; }
+    label { display: block; margin: 12px 0 4px; font-weight: bold; color: #14532d; }
+    select, input[type="text"], input[type="password"] { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #b7ccb7; background: #fff; }
+    button { padding: 10px 16px; border: 0; background: #14532d; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+    form button { width: 100%; margin-top: 16px; padding: 12px; }
+    button:disabled { opacity: 0.6; }
+    #logout, .danger { background: #b3261e; }
+    .note { margin: 14px 0 0; font-size: 13px; color: #444; line-height: 1.4; }
+    textarea { width: 100%; padding: 10px; font-size: 16px; font-family: inherit; border: 1px solid #b7ccb7; }
+    .secondary { margin-top: 10px; background: #444; }
+    pre { margin: 10px 0 0; padding: 10px; background: #f4f4f4; border: 1px solid #ccc; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+    ol.note { padding-left: 20px; }
+    #message, #add-message, #manage-message, #class-message, #bulk-message, #reset-message, #pw-message { min-height: 1.4em; margin: 10px 0 0; color: #b3261e; font-weight: bold; }
+  </style>
+  <link rel="stylesheet" href="watermark.css">
+</head>
+
+<body>
+  <header>
+    <img data-school-logo alt="" onerror="this.hidden = true" style="width:44px;height:44px;object-fit:contain">
+    <h1>Teacher Portal</h1>
+    <button type="button" id="logout">Log out</button>
+    <p id="welcome">Checking login...</p>
+    <p data-school="name" style="flex-basis:100%;margin:0;color:#14532d;font-weight:bold"></p>
+  </header>
+
+  <main>
+    <!-- 1. OPEN A REPORT CARD -->
+    <section>
+      <h2>Open a report card</h2>
+
+      <form id="open-form">
+        <label for="student-select">Student</label>
+        <select id="student-select" required>
+          <option value="">Loading students...</option>
+        </select>
+
+        <label for="term-select">Term</label>
+        <select id="term-select" required>
+          <option value="First Term">First Term</option>
+          <option value="Second Term">Second Term</option>
+          <option value="Third Term">Third Term</option>
+        </select>
+
+        <label for="session">Session</label>
+        <input type="text" id="session" placeholder="2026/2027"
+               pattern="[0-9]{4}/[0-9]{4}" title="Example: 2026/2027" required>
+
+        <button type="submit">Open report card</button>
+        <p id="message" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- 1b. CLASS RESULTS -->
+    <section>
+      <h2>Class results</h2>
+      <p class="note">
+        Works out Class Average, T Score and Position for every student in a class
+        and saves them on the report cards. Run it after all scores are saved, and
+        again whenever a score changes.
+      </p>
+
+      <form id="class-form">
+        <label for="class-select">Class</label>
+        <select id="class-select" required>
+          <option value="">Loading classes...</option>
+        </select>
+
+        <label for="class-term">Term</label>
+        <select id="class-term" required>
+          <option value="First Term">First Term</option>
+          <option value="Second Term">Second Term</option>
+          <option value="Third Term">Third Term</option>
+        </select>
+
+        <label for="class-session">Session</label>
+        <input type="text" id="class-session" placeholder="2026/2027"
+               pattern="[0-9]{4}/[0-9]{4}" title="Example: 2026/2027" required>
+
+        <button type="submit">Calculate class results</button>
+        <p id="class-message" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- 2. ADD A STUDENT -->
+    <section>
+      <h2>Add a student</h2>
+
+      <form id="add-student-form">
+        <label for="new-name">Full name</label>
+        <input type="text" id="new-name" autocomplete="off" required>
+
+        <label for="new-student-id">Student ID (letters and numbers only)</label>
+        <input type="text" id="new-student-id" pattern="[A-Za-z0-9_-]+"
+               title="Letters, numbers, - or _ only. No spaces."
+               autocapitalize="off" autocomplete="off" required>
+
+        <label for="new-class">Class (optional)</label>
+        <input type="text" id="new-class" placeholder="SS 2A" autocomplete="off">
+
+        <label for="new-password">Password for the student (at least 6 characters)</label>
+        <input type="text" id="new-password" minlength="6" autocomplete="off" required>
+
+        <button type="submit">Add student</button>
+        <p id="add-message" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- 2b. ADD MANY STUDENTS -->
+    <section>
+      <h2>Add many students</h2>
+      <p class="note">
+        One student per line: <strong>Full name, Student ID, Class</strong> (the class
+        is optional). You can paste straight from a spreadsheet. Passwords are made
+        for you and shown only once, so copy them.
+      </p>
+
+      <form id="bulk-form">
+        <label for="bulk-text">Student list</label>
+        <textarea id="bulk-text" rows="8" required
+                  placeholder="Ada Okon, nwis101, SS 2A&#10;Emeka Udo, nwis102, SS 2A"></textarea>
+
+        <button type="submit">Add all students</button>
+        <p id="bulk-message" role="alert"></p>
+      </form>
+
+      <article id="bulk-output" hidden>
+        <h2>New logins (copy these now)</h2>
+        <pre id="bulk-result"></pre>
+        <button type="button" id="bulk-copy" class="secondary">Copy list</button>
+        <button type="button" id="bulk-download" class="secondary">Download CSV file</button>
+
+        <h2>Not added</h2>
+        <pre id="bulk-skipped"></pre>
+      </article>
+    </section>
+
+    <!-- 3. REMOVE A STUDENT -->
+    <section>
+      <h2>Remove a student</h2>
+
+      <form id="manage-form">
+        <label for="manage-select">Student</label>
+        <select id="manage-select" required>
+          <option value="">Loading students...</option>
+        </select>
+
+        <button type="submit" id="status-btn">Mark as left school</button>
+        <button type="button" id="delete-btn" class="danger">Delete permanently</button>
+        <p id="manage-message" role="alert"></p>
+      </form>
+
+      <p class="note">
+        <strong>Mark as left school:</strong> the student can no longer log in and
+        disappears from the lists, but their results are kept. You can restore them later.
+      </p>
+      <p class="note">
+        <strong>Delete permanently:</strong> erases the student and ALL their report
+        cards. This cannot be undone.
+      </p>
+    </section>
+    <!-- 4. RESET A STUDENT'S PASSWORD -->
+    <section>
+      <h2>Reset a student's password</h2>
+      <p class="note">
+        The website cannot change another person's password directly (Firebase does
+        not allow it). So a reset has two short steps:
+      </p>
+      <ol class="note">
+        <li>In Firebase open <strong>Authentication &rarr; Users</strong>, find the
+            student's login (their Student ID followed by @<span id="email-domain">students.nwis.school</span>),
+            tap <strong>&#8942; &rarr; Delete account</strong>.</li>
+        <li>Come back here, choose the student, type a new password and tap
+            <strong>Finish password reset</strong>. Their report cards are moved to
+            the new login automatically.</li>
+      </ol>
+
+      <form id="reset-form">
+        <label for="reset-select">Student</label>
+        <select id="reset-select" required>
+          <option value="">Loading students...</option>
+        </select>
+
+        <label for="reset-password">New password (at least 6 characters)</label>
+        <input type="text" id="reset-password" minlength="6" autocomplete="off" required>
+
+        <button type="submit">Finish password reset</button>
+        <p id="reset-message" role="alert"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>Change my password</h2>
+
+      <form id="password-form">
+        <label for="my-current">Current password</label>
+        <input type="password" id="my-current" autocomplete="current-password" required>
+
+        <label for="my-new">New password (at least 6 characters)</label>
+        <input type="password" id="my-new" autocomplete="new-password" minlength="6" required>
+
+        <label for="my-confirm">Type the new password again</label>
+        <input type="password" id="my-confirm" autocomplete="new-password" minlength="6" required>
+
+        <button type="submit">Change password</button>
+        <p id="pw-message" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="school-config.js"></script>
+  <script type="module">
+    import { requireRole, logout, changePassword, passwordErrorMessage } from "./auth.js";
+    import { calculateClassResults } from "./class-stats.js";
+    import { db, STUDENT_EMAIL_DOMAIN } from "./firebase-config.js";
+    import {
+      initializeApp,
+      getApp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      collection,
+      query,
+      where,
+      getDocs,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const welcome = document.getElementById("welcome");
+    const studentSelect = document.getElementById("student-select");
+    const manageSelect = document.getElementById("manage-select");
+    const resetSelect = document.getElementById("reset-select");
+    const classSelect = document.getElementById("class-select");
+    const sessionInput = document.getElementById("session");
+    const form = document.getElementById("open-form");
+    const message = document.getElementById("message");
+
+    document.getElementById("logout").addEventListener("click", logout);
+
+    // ---------- THE STUDENT LISTS ----------
+    let allStudents = []; // everyone, including students who have left
+
+    function studentLabel(student) {
+      return (
+        (student.data.name || "No name") +
+        (student.data.studentId ? " (" + student.data.studentId + ")" : "") +
+        (student.data.active === false ? " - LEFT" : "")
+      );
+    }
+
+    function fillSelect(select, students) {
+      select.innerHTML = "";
+
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = students.length ? "Choose a student" : "No students yet";
+      select.appendChild(first);
+
+      students.forEach(function (student) {
+        const option = document.createElement("option");
+        option.value = student.uid;
+        option.textContent = studentLabel(student);
+        select.appendChild(option);
+      });
+    }
+
+    function renderStudentLists() {
+      // "Open a report card" shows only students still at school
+      const current = allStudents.filter(function (student) {
+        return student.data.active !== false;
+      });
+      fillSelect(studentSelect, current);
+
+      // "Remove a student" shows everyone
+      fillSelect(manageSelect, allStudents);
+      fillSelect(resetSelect, current);
+      fillClassList(current);
+      updateStatusButton();
+    }
+
+    async function loadStudents() {
+      try {
+        const snapshot = await getDocs(
+          query(collection(db, "users"), where("role", "==", "student"))
+        );
+
+        allStudents = [];
+        snapshot.forEach(function (item) {
+          allStudents.push({ uid: item.id, data: item.data() });
+        });
+        allStudents.sort(function (a, b) {
+          return (a.data.name || "").localeCompare(b.data.name || "");
+        });
+
+        renderStudentLists();
+      } catch (error) {
+        message.textContent = "Could not load students. Check your internet.";
+      }
+    }
+
+    // Guess the current school session (a new one starts in September)
+    function guessSession() {
+      const now = new Date();
+      const year = now.getFullYear();
+      if (now.getMonth() >= 8) return year + "/" + (year + 1);
+      return (year - 1) + "/" + year;
+    }
+
+    // Only teachers get past this line
+    requireRole("teacher", function (user, profile) {
+      welcome.textContent = "Welcome, " + profile.name;
+      sessionInput.value = guessSession();
+      document.getElementById("class-session").value = guessSession();
+      loadStudents();
+    });
+
+    // ---------- ADD A STUDENT ----------
+    // Creating a login normally signs you in as that new person.
+    // This second, hidden connection creates the login WITHOUT
+    // logging you (the teacher) out.
+    const helperApp = initializeApp(getApp(window.SCHOOL_CODE).options, "helper");
+
+    // Show this school's own student-email ending and an example in the lists
+    const domainLabel = document.getElementById("email-domain");
+    if (domainLabel) domainLabel.textContent = STUDENT_EMAIL_DOMAIN;
+    const bulkBox = document.getElementById("bulk-text");
+    if (bulkBox) bulkBox.placeholder = "Ada Okon, " + window.SCHOOL_CODE + "101, SS 2A\nEmeka Udo, " + window.SCHOOL_CODE + "102, SS 2A";
+    const helperAuth = getAuth(helperApp);
+
+    const addForm = document.getElementById("add-student-form");
+    const addMessage = document.getElementById("add-message");
+
+    addForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const name = document.getElementById("new-name").value.trim();
+      const studentId = document.getElementById("new-student-id").value.trim().toLowerCase();
+      const className = document.getElementById("new-class").value.trim();
+      const password = document.getElementById("new-password").value;
+      const button = addForm.querySelector("button");
+
+      button.disabled = true;
+      addMessage.style.color = "#14532d";
+      addMessage.textContent = "Creating account...";
+
+      try {
+        // 1. Create the login (Student ID + password)
+        const email = studentId + "@" + STUDENT_EMAIL_DOMAIN;
+        const created = await createUserWithEmailAndPassword(helperAuth, email, password);
+
+        // 2. Save the student's profile (this gives them the "student" role)
+        await setDoc(doc(db, "users", created.user.uid), {
+          role: "student",
+          name: name,
+          studentId: studentId,
+          class: className,
+          active: true
+        });
+
+        addMessage.textContent = name + " added. Student ID: " + studentId;
+        addForm.reset();
+        loadStudents();
+      } catch (error) {
+        addMessage.style.color = "#b3261e";
+        if (error.code === "auth/email-already-in-use") {
+          addMessage.textContent = "That Student ID is already used. Choose another.";
+        } else if (error.code === "auth/weak-password") {
+          addMessage.textContent = "Password must be at least 6 characters.";
+        } else if (error.code === "permission-denied") {
+          addMessage.textContent = "Login created, but the profile was not saved. Check the Firebase rules.";
+        } else {
+          addMessage.textContent = "Could not add the student. Check your internet and try again.";
+        }
+      } finally {
+        await signOut(helperAuth).catch(function () {});
+        button.disabled = false;
+      }
+    });
+
+    // ---------- REMOVE A STUDENT ----------
+    const manageForm = document.getElementById("manage-form");
+    const manageMessage = document.getElementById("manage-message");
+    const statusButton = document.getElementById("status-btn");
+    const deleteButton = document.getElementById("delete-btn");
+
+    function chosenStudent() {
+      return allStudents.find(function (student) {
+        return student.uid === manageSelect.value;
+      });
+    }
+
+    // The button says "Restore" for students who have left
+    function updateStatusButton() {
+      const student = chosenStudent();
+      if (student && student.data.active === false) {
+        statusButton.textContent = "Restore student";
+      } else {
+        statusButton.textContent = "Mark as left school";
+      }
+    }
+
+    manageSelect.addEventListener("change", function () {
+      manageMessage.textContent = "";
+      updateStatusButton();
+    });
+
+    // MARK AS LEFT / RESTORE
+    manageForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const student = chosenStudent();
+      if (!student) return;
+
+      const name = student.data.name || "this student";
+      const leaving = student.data.active !== false;
+
+      const question = leaving
+        ? "Mark " + name + " as left school?\n\nThey will no longer be able to log in. Their results are kept."
+        : "Restore " + name + "?\n\nThey will be able to log in again.";
+
+      if (!confirm(question)) return;
+
+      statusButton.disabled = true;
+      manageMessage.style.color = "#14532d";
+      manageMessage.textContent = "Saving...";
+
+      try {
+        await updateDoc(doc(db, "users", student.uid), { active: !leaving });
+        manageMessage.textContent = leaving
+          ? name + " has been marked as left."
+          : name + " has been restored.";
+        await loadStudents();
+      } catch (error) {
+        manageMessage.style.color = "#b3261e";
+        manageMessage.textContent = "Could not save. Check your internet and try again.";
+      }
+
+      statusButton.disabled = false;
+    });
+
+    // DELETE PERMANENTLY
+    deleteButton.addEventListener("click", async function () {
+      const student = chosenStudent();
+      if (!student) {
+        manageMessage.style.color = "#b3261e";
+        manageMessage.textContent = "Choose a student first.";
+        return;
+      }
+
+      const name = student.data.name || "this student";
+      const typed = prompt(
+        "This permanently deletes " + name + " and ALL their report cards.\n" +
+        "It cannot be undone.\n\nType DELETE (in capital letters) to confirm:"
+      );
+
+      if (typed !== "DELETE") {
+        manageMessage.style.color = "#14532d";
+        manageMessage.textContent = "Cancelled. Nothing was deleted.";
+        return;
+      }
+
+      deleteButton.disabled = true;
+      manageMessage.style.color = "#14532d";
+      manageMessage.textContent = "Deleting...";
+
+      try {
+        // 1. Delete every report card of this student
+        const cards = await getDocs(
+          query(collection(db, "reportCards"), where("studentUid", "==", student.uid))
+        );
+        for (const card of cards.docs) {
+          await deleteDoc(card.ref);
+        }
+
+        // 2. Delete the student's profile
+        await deleteDoc(doc(db, "users", student.uid));
+
+        manageMessage.textContent =
+          name + " was deleted. To reuse the Student ID, also delete the login in " +
+          "Firebase > Authentication > Users.";
+        await loadStudents();
+      } catch (error) {
+        manageMessage.style.color = "#b3261e";
+        manageMessage.textContent = "Could not delete. Check your internet and the Firebase rules.";
+      }
+
+      deleteButton.disabled = false;
+    });
+
+    // ---------- CLASS RESULTS ----------
+    // Fill the Class list from the classes your students belong to
+    function fillClassList(students) {
+      const names = [];
+      students.forEach(function (student) {
+        const name = (student.data.class || "").trim();
+        if (name && !names.includes(name)) names.push(name);
+      });
+      names.sort();
+
+      classSelect.innerHTML = "";
+
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = names.length
+        ? "Choose a class"
+        : "No classes yet (give your students a class)";
+      classSelect.appendChild(first);
+
+      names.forEach(function (name) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        classSelect.appendChild(option);
+      });
+    }
+
+    const classForm = document.getElementById("class-form");
+    const classMessage = document.getElementById("class-message");
+
+    classForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const className = classSelect.value;
+      const termName = document.getElementById("class-term").value;
+      const session = document.getElementById("class-session").value.trim();
+      const button = classForm.querySelector("button");
+
+      button.disabled = true;
+      classMessage.style.color = "#14532d";
+      classMessage.textContent = "Calculating...";
+
+      try {
+        // Students still at school in this class
+        const classStudents = allStudents.filter(function (student) {
+          return student.data.active !== false &&
+                 (student.data.class || "").trim() === className;
+        });
+        const classUids = new Set(classStudents.map(function (student) {
+          return student.uid;
+        }));
+
+        // Every saved card for this term and session, kept only if it
+        // belongs to a student in the class
+        const snapshot = await getDocs(
+          query(
+            collection(db, "reportCards"),
+            where("term", "==", termName),
+            where("session", "==", session)
+          )
+        );
+
+        const cards = [];
+        snapshot.forEach(function (item) {
+          if (classUids.has(item.data().studentUid)) {
+            cards.push({ id: item.id, data: item.data() });
+          }
+        });
+
+        if (cards.length === 0) {
+          classMessage.style.color = "#b3261e";
+          classMessage.textContent = "No saved report cards found for this class, term and session.";
+          return;
+        }
+
+        // The maths lives in class-stats.js
+        const results = calculateClassResults(cards, classStudents.length);
+
+        // Save all the new numbers in one go
+        const batch = writeBatch(db);
+        results.forEach(function (result) {
+          batch.update(doc(db, "reportCards", result.id), {
+            subjects: result.subjects,
+            info: result.info
+          });
+        });
+        await batch.commit();
+
+        const missing = classStudents.length - cards.length;
+        classMessage.textContent =
+          "Done. Updated " + cards.length + " report card(s) for " + className + "." +
+          (missing > 0 ? " " + missing + " student(s) have no saved card yet." : "");
+      } catch (error) {
+        classMessage.style.color = "#b3261e";
+        classMessage.textContent = "Could not calculate. Check your internet and try again.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // ---------- ADD MANY STUDENTS ----------
+    const bulkForm = document.getElementById("bulk-form");
+    const bulkText = document.getElementById("bulk-text");
+    const bulkMessage = document.getElementById("bulk-message");
+    const bulkOutput = document.getElementById("bulk-output");
+    const bulkResult = document.getElementById("bulk-result");
+    const bulkSkipped = document.getElementById("bulk-skipped");
+    let bulkAdded = [];
+
+    // A random 7-character password (no confusing letters like l, 1, o, 0)
+    function randomPassword() {
+      const characters = "abcdefghjkmnpqrstuvwxyz23456789";
+      const bytes = new Uint8Array(7);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, function (byte) {
+        return characters[byte % characters.length];
+      }).join("");
+    }
+
+    bulkForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const lines = bulkText.value
+        .split("\n")
+        .map(function (line) { return line.trim(); })
+        .filter(function (line) { return line !== ""; });
+
+      const usedIds = new Set(allStudents.map(function (student) {
+        return (student.data.studentId || "").toLowerCase();
+      }));
+
+      const button = bulkForm.querySelector("button");
+      button.disabled = true;
+      bulkMessage.style.color = "#14532d";
+      bulkAdded = [];
+      const skipped = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        // Commas or tabs both work (so you can paste from a spreadsheet)
+        const parts = lines[i].split(/[,\t]/).map(function (part) {
+          return part.trim();
+        });
+        const name = parts[0];
+        const studentId = (parts[1] || "").toLowerCase();
+        const className = parts[2] || "";
+
+        if (!name || !/^[a-z0-9_-]+$/.test(studentId)) {
+          skipped.push(lines[i] + "   -> needs a name and a Student ID (letters and numbers only)");
+          continue;
+        }
+        if (usedIds.has(studentId)) {
+          skipped.push(lines[i] + "   -> that Student ID is already used");
+          continue;
+        }
+        usedIds.add(studentId);
+
+        bulkMessage.textContent = "Adding " + (i + 1) + " of " + lines.length + "...";
+        const password = randomPassword();
+
+        try {
+          const created = await createUserWithEmailAndPassword(
+            helperAuth,
+            studentId + "@" + STUDENT_EMAIL_DOMAIN,
+            password
+          );
+          await setDoc(doc(db, "users", created.user.uid), {
+            role: "student",
+            name: name,
+            studentId: studentId,
+            class: className,
+            active: true
+          });
+          bulkAdded.push({ name: name, studentId: studentId, className: className, password: password });
+        } catch (error) {
+          if (error.code === "auth/email-already-in-use") {
+            skipped.push(lines[i] + "   -> that Student ID already has a login");
+          } else if (error.code === "auth/too-many-requests") {
+            // Firebase limits how many logins can be made per hour. Stop here.
+            skipped.push.apply(
+              skipped,
+              lines.slice(i).map(function (line) {
+                return line + "   -> not added (too many requests, wait a while and try again)";
+              })
+            );
+            break;
+          } else {
+            skipped.push(lines[i] + "   -> could not be added");
+          }
+        }
+      }
+
+      await signOut(helperAuth).catch(function () {});
+
+      bulkResult.textContent = bulkAdded.map(function (student) {
+        return student.name + " - ID: " + student.studentId + " - Password: " + student.password;
+      }).join("\n");
+      bulkSkipped.textContent = skipped.length ? skipped.join("\n") : "None";
+      bulkOutput.hidden = false;
+
+      bulkMessage.textContent = bulkAdded.length + " student(s) added, " + skipped.length + " not added.";
+      button.disabled = false;
+      if (bulkAdded.length) bulkText.value = "";
+      loadStudents();
+    });
+
+    document.getElementById("bulk-copy").addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(bulkResult.textContent);
+        bulkMessage.style.color = "#14532d";
+        bulkMessage.textContent = "Copied.";
+      } catch (error) {
+        bulkMessage.style.color = "#b3261e";
+        bulkMessage.textContent = "Could not copy. Press and hold the list to select and copy it.";
+      }
+    });
+
+    function csvCell(value) {
+      return '"' + String(value).replace(/"/g, '""') + '"';
+    }
+
+    document.getElementById("bulk-download").addEventListener("click", function () {
+      const rows = [["Name", "Student ID", "Class", "Password"]].concat(
+        bulkAdded.map(function (student) {
+          return [student.name, student.studentId, student.className, student.password];
+        })
+      );
+      const csv = rows.map(function (row) {
+        return row.map(csvCell).join(",");
+      }).join("\r\n");
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      link.download = "new-students.csv";
+      link.click();
+      setTimeout(function () { URL.revokeObjectURL(link.href); }, 2000);
+    });
+
+    // ---------- RESET A STUDENT'S PASSWORD ----------
+    // The website cannot change another person's password. So we make a NEW
+    // login with the new password and move the student's profile and report
+    // cards across to it. (The old login must be deleted in Firebase first.)
+    const resetForm = document.getElementById("reset-form");
+    const resetMessage = document.getElementById("reset-message");
+
+    resetForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const student = allStudents.find(function (item) {
+        return item.uid === resetSelect.value;
+      });
+      const newPassword = document.getElementById("reset-password").value;
+      if (!student) return;
+
+      const name = student.data.name || "this student";
+      const studentId = (student.data.studentId || "").toLowerCase();
+
+      resetMessage.style.color = "#b3261e";
+      if (!studentId) {
+        resetMessage.textContent =
+          "This student has no Student ID saved, so the login cannot be rebuilt. " +
+          "Add a studentId field to their profile in Firestore first.";
+        return;
+      }
+
+      if (!confirm(
+        "Reset the password for " + name + "?\n\n" +
+        "Have you already deleted their old login in Firebase > Authentication > Users?"
+      )) return;
+
+      const button = resetForm.querySelector("button");
+      button.disabled = true;
+      resetMessage.style.color = "#14532d";
+      resetMessage.textContent = "Working...";
+
+      const email = studentId + "@" + STUDENT_EMAIL_DOMAIN;
+
+      try {
+        // 1. The new login (or the one an earlier, unfinished attempt made)
+        let newUid;
+        try {
+          const created = await createUserWithEmailAndPassword(helperAuth, email, newPassword);
+          newUid = created.user.uid;
+        } catch (error) {
+          if (error.code !== "auth/email-already-in-use") throw error;
+
+          try {
+            const existing = await signInWithEmailAndPassword(helperAuth, email, newPassword);
+            newUid = existing.user.uid;
+          } catch (signInError) {
+            resetMessage.style.color = "#b3261e";
+            resetMessage.textContent =
+              "The old login still exists. Delete it in Firebase > Authentication > Users " +
+              "(step 1), then try again.";
+            return;
+          }
+        }
+
+        if (newUid === student.uid) {
+          resetMessage.style.color = "#b3261e";
+          resetMessage.textContent =
+            "That is already this student's current login. Delete the old login in " +
+            "Firebase first (step 1), then try again.";
+          return;
+        }
+
+        // 2. Copy the profile to the new login
+        await setDoc(doc(db, "users", newUid), Object.assign({}, student.data));
+
+        // 3. Move every report card to the new login
+        const cards = await getDocs(
+          query(collection(db, "reportCards"), where("studentUid", "==", student.uid))
+        );
+        for (const card of cards.docs) {
+          const newId = card.id.replace(student.uid, newUid);
+          await setDoc(
+            doc(db, "reportCards", newId),
+            Object.assign({}, card.data(), { studentUid: newUid })
+          );
+          await deleteDoc(card.ref);
+        }
+
+        // 4. Remove the old profile
+        await deleteDoc(doc(db, "users", student.uid));
+
+        resetMessage.style.color = "#14532d";
+        resetMessage.textContent =
+          "Done. " + name + " can now log in with Student ID " + studentId +
+          " and the new password. " + cards.size + " report card(s) were moved.";
+        resetForm.reset();
+        await loadStudents();
+      } catch (error) {
+        resetMessage.style.color = "#b3261e";
+        resetMessage.textContent =
+          "The reset did not finish. Check your internet, then tap Finish password " +
+          "reset again with the same new password. It carries on where it stopped.";
+      } finally {
+        await signOut(helperAuth).catch(function () {});
+        button.disabled = false;
+      }
+    });
+
+    // ---------- CHANGE MY PASSWORD ----------
+    const pwForm = document.getElementById("password-form");
+    const pwMessage = document.getElementById("pw-message");
+
+    pwForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const current = document.getElementById("my-current").value;
+      const next = document.getElementById("my-new").value;
+      const again = document.getElementById("my-confirm").value;
+      const button = pwForm.querySelector("button");
+
+      pwMessage.style.color = "#b3261e";
+
+      if (next !== again) {
+        pwMessage.textContent = "The two new passwords are not the same.";
+        return;
+      }
+      if (next === current) {
+        pwMessage.textContent = "Choose a new password that is different from the current one.";
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        await changePassword(current, next);
+        pwMessage.style.color = "#14532d";
+        pwMessage.textContent = "Password changed. Use the new password next time you log in.";
+        pwForm.reset();
+      } catch (error) {
+        pwMessage.textContent = passwordErrorMessage(error);
+      }
+      button.disabled = false;
+    });
+
+    // ---------- OPEN A REPORT CARD ----------
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const url =
+        "report-card.html" +
+        "?student=" + encodeURIComponent(studentSelect.value) +
+        "&term=" + encodeURIComponent(document.getElementById("term-select").value) +
+        "&session=" + encodeURIComponent(sessionInput.value.trim());
+
+      window.location.href = url;
+    });
+  </script>
+</body>
+</html>
