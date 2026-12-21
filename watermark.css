@@ -1,22 +1,25 @@
 /* =========================================================
-   watermark.css - the school's logo as a faint shadow background
-   The logo itself is set automatically by school-config.js (--wm-logo),
+   watermark.css - the school's logo as a faint pattern over the WHOLE page
+   The logo pattern is made automatically by school-config.js (--wm-tile),
    so every school gets its OWN logo here. Nothing to change per school.
-   To make it fainter or stronger, change the "opacity" numbers.
+
+   To change it:
+     opacity          = how strong it is (0 = invisible, 1 = solid)
+     the size numbers = how big each tile is (bigger = larger, fewer logos)
    ========================================================= */
 
-/* ---------- All normal pages: one big logo behind everything ---------- */
+/* ---------- All normal pages: logos all over the screen ---------- */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none; /* taps and clicks go straight through */
-  background: var(--wm-logo, none) center / min(78vmin, 460px) no-repeat;
-  opacity: 0.08; /* 0 = invisible, 1 = solid */
+  background: var(--wm-tile, none) 0 0 / 300px 300px repeat;
+  opacity: 0.07;
 }
 
-/* ---------- The report card: logo in the middle of the A4 sheet ----------
+/* ---------- The report card: logos all over the A4 sheet ----------
    This is part of the card itself, so it is also in the downloaded PDF. */
 article {
   position: relative;
@@ -28,13 +31,13 @@ article::before {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  background: var(--wm-logo, none) center / 120mm no-repeat;
-  opacity: 0.1;
+  background: var(--wm-tile, none) 0 0 / 76mm 76mm repeat;
+  opacity: 0.09;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-/* When printing / saving as PDF, use only the card's own logo, not the page one */
+/* When printing / saving as PDF, use only the card's own pattern, not the page one */
 @media print {
   body::before {
     display: none;
