@@ -136,17 +136,30 @@
     footer p:last-child { margin-top: 3px; color: #6b7d6b; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
   </style>
   <link rel="stylesheet" href="watermark.css">
+
+  <!-- Browser tab icon (photo 3) -->
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <style>
+    /* Background picture (photo 2), faint behind the whole page.
+       Make it stronger or fainter by changing the opacity number. */
+    body::before {
+      z-index: -1; /* behind the card and the text, never on top of them */
+      background: url("eskx-bg.jpg") center bottom / cover no-repeat;
+      opacity: 0.17;
+    }
+
+    /* Main logo (photo 1) */
+    #brand-logo { display: block; width: min(230px, 62vw); height: auto; margin: 0 auto 10px; }
+  </style>
 </head>
 
 <body>
   <header>
-    <figure>
-      <!-- your brand logo comes from school-config.js (BRAND.logo); if it is missing, initials show instead -->
-      <p id="logo-box"></p>
-    </figure>
+    <img id="brand-logo" src="eskx-logo.svg" alt="Eskx Software">
     <h1 data-school="name">School Portals</h1>
-    <p data-school="addressLine1"></p>
-    <p data-school="addressLine2"></p>
   </header>
 
   <main>
@@ -203,26 +216,6 @@
   <script src="school-config.js"></script>
 
   <!-- 2. Logo: show the picture, or the school's initials if there is none -->
-  <script>
-    (function () {
-      var school = window.SCHOOL;
-      if (!school) return; // settings file not found: leave the page as it is
-      var box = document.getElementById("logo-box");
-      var short = (school.shortName || "").trim();
-      var initials = short && short.indexOf(" ") === -1
-        ? short.slice(0, 4).toUpperCase()
-        : (short || school.name || "").split(/\s+/).map(function (word) { return word.charAt(0); }).join("").slice(0, 4).toUpperCase();
-      box.textContent = initials;
-
-      var picture = new Image();
-      picture.alt = school.name + " logo";
-      picture.onload = function () {
-        box.textContent = "";
-        box.appendChild(picture);
-      };
-      picture.src = school.logo;
-    })();
-  </script>
 
   <!-- 3. PIN pop-up -->
   <script type="module" src="home.js"></script>
