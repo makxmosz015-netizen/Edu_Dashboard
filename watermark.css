@@ -15,7 +15,7 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none; /* taps and clicks go straight through */
-  background: var(--wm-tile, none) 0 0 / 300px 300px repeat;
+  background: var(--wm-tile, none) 0 0 / 200px 200px repeat;
   opacity: 0.09;
 }
 
