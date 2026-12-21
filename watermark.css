@@ -15,7 +15,7 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none; /* taps and clicks go straight through */
-  background: var(--wm-tile, none) 0 0 / 100px 100px repeat;
+  background: var(--wm-tile, none) 0 0 / 300px 300px repeat;
   opacity: 0.09;
 }
 
@@ -31,8 +31,8 @@ article::before {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  background: var(--wm-tile, none) 0 0 / 150mm 150mm repeat;
-  opacity: 0.05;
+  background: var(--wm-tile, none) 0 0 / 90mm 90mm repeat;
+  opacity: 0.03;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
