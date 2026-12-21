@@ -152,7 +152,8 @@
 
   // ---------- Faint logo behind the page and the report card ----------
   // Takes the logo, turns its white background see-through, and gives it to
-  // watermark.css as --wm-logo. Works for any school's logo automatically.
+  // watermark.css as --wm-logo (one logo) and --wm-tile (a repeating pattern).
+  // Works for any school's logo automatically.
   if (s.logo && !isHome) { // not on the home page (that is your brand, not a school)
     var picture = new Image();
     picture.onload = function () {
@@ -182,8 +183,24 @@
         }
         ctx.putImageData(image, 0, 0);
         root.style.setProperty("--wm-logo", 'url("' + canvas.toDataURL("image/png") + '")');
+
+        // A repeating pattern tile: two tilted logos, one in each corner-to-corner
+        // position, so repeating the tile covers the whole page like a stamp pattern.
+        var tile = document.createElement("canvas");
+        tile.width = 600;
+        tile.height = 600;
+        var tctx = tile.getContext("2d");
+        [[150, 150], [450, 450]].forEach(function (spot) {
+          tctx.save();
+          tctx.translate(spot[0], spot[1]);
+          tctx.rotate(-20 * Math.PI / 180);
+          tctx.drawImage(canvas, -115, -115, 230, 230);
+          tctx.restore();
+        });
+        root.style.setProperty("--wm-tile", 'url("' + tile.toDataURL("image/png") + '")');
       } catch (error) {
         root.style.setProperty("--wm-logo", 'url("' + s.logo + '")'); // fallback: the plain logo
+        root.style.setProperty("--wm-tile", 'url("' + s.logo + '")');
       }
     };
     picture.src = s.logo;
