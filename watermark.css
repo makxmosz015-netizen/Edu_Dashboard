@@ -16,7 +16,7 @@ body::before {
   z-index: 0;
   pointer-events: none; /* taps and clicks go straight through */
   background: var(--wm-tile, none) 0 0 / 100px 100px repeat;
-  opacity: 0.9;
+  opacity: 0.2;
 }
 
 /* ---------- The report card: logos all over the A4 sheet ----------
@@ -32,7 +32,7 @@ article::before {
   z-index: 5;
   pointer-events: none;
   background: var(--wm-tile, none) 0 0 / 150mm 150mm repeat;
-  opacity: 0.5;
+  opacity: 0.1;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
