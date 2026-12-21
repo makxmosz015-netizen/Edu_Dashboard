@@ -58,6 +58,23 @@
       }
     },
 
+    "bfs": {
+      "name": "Bright Future Schools",
+      "shortName": "BFS",
+      "addressLine1": "7 iwok close, Ekit itam 2",
+      "addressLine2": "Akwa Ibom State",
+      "logo": "BFSlogo.png",
+      "studentEmailDomain": "students.bfs.school",
+      "firebase": {
+        "apiKey": "AIzaSyBg0ZjuzGzqs-DZC7bRkIFLopxkDT7lL0g",
+        "authDomain": "bfss-477b8.firebaseapp.com",
+        "projectId": "bfss-477b8",
+        "storageBucket": "bfss-477b8.firebasestorage.app",
+        "messagingSenderId": "196515700267",
+        "appId": "1:196515700267:web:76d2e2e57ac081c1fb146e"
+      }
+    },
+
     // ===== ADD NEW SCHOOLS ABOVE THIS LINE =====
   };
 
