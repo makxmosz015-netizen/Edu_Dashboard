@@ -39,39 +39,20 @@
 
   // ---------- The schools ----------
   var SCHOOLS = {
-    "nwis": {
-      name: "New World International School",
-      shortName: "NWIS",
-      addressLine1: "Nung Ukot Itam, Itu L.G.A",
-      addressLine2: "Akwa Ibom State",
-      logo: "NWISlogo.png",
-      signature: "principal-signature.png",
-      stamp: "school-stamp.png",
-      studentEmailDomain: "students.nwis.school",
+    "demo": {
+      name: "Demo School",
+      shortName: "DEMO",
+      addressLine1: "",
+      addressLine2: "",
+      logo: "eskx-logo.svg",
+      studentEmailDomain: "students.demo.school",
       firebase: {
-        apiKey: "AIzaSyC1snNPhdqyAGYc5DmcLCXbkMwKy_uldYA",
-        authDomain: "school-results-7f5f1.firebaseapp.com",
-        projectId: "school-results-7f5f1",
-        storageBucket: "school-results-7f5f1.firebasestorage.app",
-        messagingSenderId: "327579584222",
-        appId: "1:327579584222:web:878fe1cc6aa022574c244f"
-      }
-    },
-
-    "bfs": {
-      "name": "Bright Future Schools",
-      "shortName": "BFS",
-      "addressLine1": "7 iwok close, Ekit itam 2",
-      "addressLine2": "Akwa Ibom State",
-      "logo": "BFSlogo.png",
-      "studentEmailDomain": "students.bfs.school",
-      "firebase": {
-        "apiKey": "AIzaSyBg0ZjuzGzqs-DZC7bRkIFLopxkDT7lL0g",
-        "authDomain": "bfss-477b8.firebaseapp.com",
-        "projectId": "bfss-477b8",
-        "storageBucket": "bfss-477b8.firebasestorage.app",
-        "messagingSenderId": "196515700267",
-        "appId": "1:196515700267:web:76d2e2e57ac081c1fb146e"
+        apiKey: "AIzaSyAG2ETI_43AipeQw7tpxGadvkh8dwXbEy0",
+        authDomain: "edu-dashboard-ba626.firebaseapp.com",
+        projectId: "edu-dashboard-ba626",
+        storageBucket: "edu-dashboard-ba626.firebasestorage.app",
+        messagingSenderId: "831789938163",
+        appId: "1:831789938163:web:dae4103edb74cdb8578e86"
       }
     },
 
@@ -84,7 +65,7 @@
   var isHome = document.documentElement.hasAttribute("data-home");
 
   var code = "";
-  try { code = (localStorage.getItem("school-code") || "").toLowerCase(); } catch (error) { /* ignore */ }
+  try { code = (localStorage.getItem("edu-school-code") || "").toLowerCase(); } catch (error) { /* ignore */ }
   if (!SCHOOLS[code]) code = "";
 
   var school;
