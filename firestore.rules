@@ -78,7 +78,7 @@ service cloud.firestore {
     match /reportCards/{cardId} {
       allow read: if licensed() && (
         isStaff()
-        || (isStudent() && resource.data.studentUid == request.auth.uid)
+        || (isStudent() && resource.data.studentUid == request.auth.uid && !feesBlocked())
         // To show students only published cards, replace the line above with:
         // || (isStudent() && resource.data.studentUid == request.auth.uid && resource.data.published == true)
       );
@@ -119,6 +119,31 @@ service cloud.firestore {
         && isFormTeacher(resource.data.classId)
         && request.resource.data.classId == resource.data.classId
         && request.resource.data.date == resource.data.date;
+    }
+
+    // ---------- Fees ----------
+    // The record key is the Student ID (lower case, "/" becomes "-"), else the account id.
+    // Must match feeKey() in fee-tools.js.
+    function feeKey() {
+      let id = me().get('studentId', '');
+      return id == '' ? request.auth.uid : id.trim().lower().replace('/', '-');
+    }
+    // A student is locked out while a block is on AND money is still owed
+    function feesBlocked() {
+      let path = /databases/$(database)/documents/fees/$(feeKey());
+      return exists(path) && get(path).data.blocked == true && get(path).data.owing > 0;
+    }
+    match /fees/{key} {
+      allow get: if licensed() && (isStaff() || (isStudent() && key == feeKey()));
+      allow list: if licensed() && isStaff();
+      allow create, delete: if licensed() && isAdmin();
+      // only the admin records money; a teacher can only switch the block
+      allow update: if licensed() && (isAdmin() || (isTeacher()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blocked'])));
+    }
+    match /feeStructures/{id} {
+      allow read: if licensed() && isStaff();
+      allow write: if licensed() && isAdmin();
     }
 
     // Everything else is closed
