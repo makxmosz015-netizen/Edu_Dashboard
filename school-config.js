@@ -39,22 +39,23 @@
 
   // ---------- The schools ----------
   var SCHOOLS = {
-    "demo": {
-      name: "Demo School",
-      shortName: "DEMO",
-      addressLine1: "",
-      addressLine2: "",
-      logo: "eskx-logo.svg",
-      studentEmailDomain: "students.demo.school",
-      firebase: {
-        apiKey: "AIzaSyAG2ETI_43AipeQw7tpxGadvkh8dwXbEy0",
-        authDomain: "edu-dashboard-ba626.firebaseapp.com",
-        projectId: "edu-dashboard-ba626",
-        storageBucket: "edu-dashboard-ba626.firebasestorage.app",
-        messagingSenderId: "831789938163",
-        appId: "1:831789938163:web:dae4103edb74cdb8578e86"
+        "ahs": {
+      "name": "Ardena High School",
+      "shortName": "AHS",
+      "addressLine1": "235 Ikot ekpene road, Uyo",
+      "addressLine2": "Akwa Ibom State",
+      "logo": "AHSlogo.png",
+      "studentEmailDomain": "students.ahs.school",
+      "firebase": {
+        "apiKey": "AIzaSyAG2ETI_43AipeQw7tpxGadvkh8dwXbEy0",
+        "authDomain": "edu-dashboard-ba626.firebaseapp.com",
+        "projectId": "edu-dashboard-ba626",
+        "storageBucket": "edu-dashboard-ba626.firebasestorage.app",
+        "messagingSenderId": "831789938163",
+        "appId": "1:831789938163:web:dae4103edb74cdb8578e86"
       }
     },
+
 
     // ===== ADD NEW SCHOOLS ABOVE THIS LINE =====
   };
