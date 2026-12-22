@@ -15,6 +15,18 @@ import {
   doc,
   getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { feeKey, isBlocked } from "./fee-tools.js";
+
+// Is this student locked out for unpaid fees?
+async function feesBlocked(uid, profile) {
+  if (profile.role !== "student") return false;
+  try {
+    const snapshot = await getDoc(doc(db, "fees", feeKey(uid, profile)));
+    return snapshot.exists() && isBlocked(snapshot.data());
+  } catch (error) {
+    return false; // the database rules still refuse the report card
+  }
+}
 
 // Turn what the person typed into an email.
 // Teachers type a real email (has "@"). Students type an ID (no "@").
@@ -56,6 +68,11 @@ export async function login(loginName, password, expectedRole) {
     await signOut(auth); // wrong portal, so log them straight out
     throw new Error("wrong-role");
   }
+
+  if (await feesBlocked(result.user.uid, profile)) {
+    await signOut(auth);
+    throw new Error("fees-owing");
+  }
   return profile;
 }
 
@@ -73,6 +90,12 @@ export function requireRole(role, onReady) {
     if (!profile || profile.active === false || profile.role !== role) {
       await signOut(auth);
       window.location.href = "login.html";
+      return;
+    }
+
+    if (await feesBlocked(user.uid, profile)) {
+      await signOut(auth);
+      window.location.href = "login.html?fees=1";
       return;
     }
 
@@ -94,6 +117,12 @@ export function requireLogin(onReady) {
     if (!profile || profile.active === false) {
       await signOut(auth);
       window.location.href = "login.html";
+      return;
+    }
+
+    if (await feesBlocked(user.uid, profile)) {
+      await signOut(auth);
+      window.location.href = "login.html?fees=1";
       return;
     }
 
