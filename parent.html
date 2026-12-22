@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-school-title="{shortName} Parent Portal">Parent Portal</title>
+  <link rel="stylesheet" href="fees.css">
+  <link rel="stylesheet" href="watermark.css">
+</head>
+<body>
+  <header>
+    <h1>Parent Portal</h1>
+    <p data-school="name"></p>
+    <p class="msg" id="status" role="status">Loading...</p>
+    <button type="button" class="red" id="logout">Log out</button>
+  </header>
+  <main>
+    <section><h2>Announcements</h2><div id="news"></div></section>
+    <div id="children"></div>
+    <section>
+      <h2>Change my password</h2>
+      <form id="password-form">
+        <label for="current">Current password</label>
+        <input type="password" id="current" required>
+        <label for="new">New password (at least 6 characters)</label>
+        <input type="password" id="new" minlength="6" required>
+        <button type="submit" class="wide">Change password</button>
+        <p class="msg" id="pw-message" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <script src="school-config.js"></script>
+  <script type="module" src="parent.js"></script>
+</body>
+</html>

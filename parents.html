@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-school-title="{shortName} Parents">Parents</title>
+  <link rel="stylesheet" href="fees.css">
+  <style>
+    textarea { width: 100%; box-sizing: border-box; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #b7ccb7; }
+    .check { display: flex; gap: 10px; align-items: center; margin: 8px 0; font-weight: normal; color: #000; }
+    .check input { width: 22px; height: 22px; flex: none; }
+    #children { max-height: 260px; overflow-y: auto; border: 1px solid #b7ccb7; padding: 4px 10px; }
+    a.button { display: inline-block; margin: 8px 8px 0 0; padding: 10px 14px; background: #14532d; color: #fff; font-weight: bold; text-decoration: none; }
+  </style>
+  <link rel="stylesheet" href="watermark.css">
+</head>
+<body>
+  <header>
+    <a href="admin.html">&larr; Back</a>
+    <h1>Parents and announcements</h1>
+    <p class="msg" id="status" role="status">Loading...</p>
+  </header>
+  <main id="page" hidden>
+    <section>
+      <h2>New announcement</h2>
+      <label for="title">Title</label>
+      <input type="text" id="title" maxlength="80">
+      <label for="text">Message</label>
+      <textarea id="text" rows="5" maxlength="1000"></textarea>
+      <button type="button" class="wide" id="post">Post to parent portal</button>
+    </section>
+
+    <section>
+      <h2>Announcements</h2>
+      <div id="news"></div>
+    </section>
+
+    <section id="send" hidden>
+      <h2 id="send-title"></h2>
+      <p>SMS is charged by your network. WhatsApp: tap each parent, then tap send.</p>
+      <div id="send-list"></div>
+    </section>
+
+    <section>
+      <h2 id="form-title">Add a parent</h2>
+      <label for="name">Parent's name</label>
+      <input type="text" id="name">
+      <label for="phone">Phone number (this is their login)</label>
+      <input type="tel" id="phone" placeholder="08012345678">
+      <label class="check"><input type="checkbox" id="whatsapp" checked> This number is on WhatsApp</label>
+      <div id="password-box">
+        <label for="password">Password (at least 6 characters)</label>
+        <input type="text" id="password" autocomplete="off">
+      </div>
+      <label for="search">Children</label>
+      <input type="text" id="search" placeholder="Search by name, class or ID">
+      <div id="children"></div>
+      <button type="button" class="wide" id="save">Add parent</button>
+      <button type="button" class="wide grey" id="cancel" hidden>Cancel editing</button>
+    </section>
+
+    <section>
+      <h2>Parents</h2>
+      <div id="parents"></div>
+    </section>
+  </main>
+  <script src="school-config.js"></script>
+  <script type="module" src="parents.js"></script>
+</body>
+</html>
