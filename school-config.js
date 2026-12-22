@@ -19,7 +19,7 @@
     portalName: "School Portals",
     tagline: "Powering digital school experiences",
     logo: "eskx-logo.svg", // replace this file with your own logo (same name), or change the name here
-    supportWhatsapp: "https://wa.me/2348167848232?text=Hello!%20Thanks%20for%20contacting%20us.%20Please%20let%20us%20know%20how%20we%20can%20assist%20you.%F0%9F%91%8D"
+    supportWhatsapp: "https://wa.me/2348167848232?text=Hello!"
   };
 
   // ---------- Settings every school gets (a school entry can override them) ----------
