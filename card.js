@@ -6,9 +6,14 @@
 // =========================================================
 import { requireLogin } from "./auth.js";
 import { db } from "./firebase-config.js";
+import { classKey, studentKey, countAttendance } from "./attendance-tools.js";
 import {
   doc,
   getDoc,
+  getDocs,
+  collection,
+  query,
+  where,
   setDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -33,7 +38,8 @@ const tools = window.reportCard;
 // The ids of the boxes in the student information area
 const infoIds = [
   "name", "class", "no-in-class", "sex", "position",
-  "term", "next-term", "student-average", "date", "class-average"
+  "term", "next-term", "student-average", "date", "class-average",
+  "times-opened", "times-present"
 ];
 
 // The 9 cells in every subject row, in order
@@ -175,6 +181,25 @@ function fitToScreen() {
   if (available < needed) card.style.zoom = available / needed;
 }
 
+// ---------- ATTENDANCE totals from the class registers ----------
+async function fillAttendance(studentUid, termName, session) {
+  try {
+    const key = classKey(document.getElementById("class").value);
+    const student = await getDoc(doc(db, "users", studentUid));
+    if (!key || !student.exists()) return;
+    const found = await getDocs(query(collection(db, "attendance"),
+      where("classKey", "==", key), where("session", "==", session), where("term", "==", termName)));
+    const records = [];
+    found.forEach(function (item) { records.push(item.data()); });
+    const totals = countAttendance(records, studentKey(studentUid, student.data()));
+    if (!totals.opened) return; // nothing marked: keep what is on the card
+    document.getElementById("times-opened").value = totals.opened;
+    document.getElementById("times-present").value = totals.present;
+  } catch (error) {
+    // attendance is extra: the card still works without it
+  }
+}
+
 // ---------- TEACHER mode ----------
 async function startTeacher(user) {
   // Button: load the subject list for the class typed on the card
@@ -241,6 +266,8 @@ async function startTeacher(user) {
     saveButton.disabled = true;
     return;
   }
+
+  await fillAttendance(studentUid, termName, session);
 
   // SAVE button
   saveButton.addEventListener("click", async function () {
