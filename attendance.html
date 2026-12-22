@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-school-title="{shortName} Attendance">Attendance</title>
+  <style>
+    body { margin: 0; padding: 16px; background: #e6f1e6; font-family: Arial, sans-serif; }
+    header, main { max-width: 480px; margin: 0 auto; }
+    header { padding-bottom: 12px; }
+    header a, h1 { color: #14532d; }
+    h1 { margin: 8px 0 0; font-size: 22px; }
+    section { padding: 16px; background: #fff; border: 3px solid #14532d; }
+    label.field { display: block; margin: 12px 0 4px; font-weight: bold; color: #14532d; }
+    select, input[type="date"] { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #b7ccb7; background: #fff; }
+    ul { list-style: none; margin: 12px 0 0; padding: 0; }
+    li label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #ddd; }
+    li input { width: 24px; height: 24px; accent-color: #14532d; }
+    button { width: 100%; margin-top: 16px; padding: 14px; border: 0; background: #14532d; color: #fff; font-size: 16px; font-weight: bold; }
+    button:disabled { opacity: 0.6; }
+    #status { font-weight: bold; color: #14532d; }
+    #count, #term { font-size: 14px; color: #444; }
+  </style>
+  <link rel="stylesheet" href="watermark.css">
+</head>
+<body>
+  <header>
+    <a href="teacher.html" id="back">&larr; Back</a>
+    <h1>Attendance</h1>
+  </header>
+  <main>
+    <section>
+      <label class="field" for="class">Class</label>
+      <select id="class"></select>
+      <label class="field" for="date">Date</label>
+      <input type="date" id="date">
+      <label class="field" for="half">Register</label>
+      <select id="half">
+        <option value="am">Morning</option>
+        <option value="pm">Afternoon</option>
+      </select>
+      <p id="term"></p>
+      <p id="status" role="status">Loading...</p>
+      <p id="count"></p>
+      <ul id="list"></ul>
+      <button type="button" id="save" hidden>Save register</button>
+    </section>
+  </main>
+  <script src="school-config.js"></script>
+  <script type="module" src="attendance.js"></script>
+</body>
+</html>
