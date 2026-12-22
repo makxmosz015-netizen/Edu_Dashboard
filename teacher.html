@@ -40,6 +40,11 @@
   </header>
 
   <main>
+    <section style="margin-bottom:16px">
+      <h2>Attendance</h2>
+      <a href="attendance.html" style="color:#14532d;font-weight:bold">Open the class register &rarr;</a>
+    </section>
+
     <!-- 1. OPEN A REPORT CARD -->
     <section>
       <h2>Open a report card</h2>
@@ -174,7 +179,7 @@
         cards. This cannot be undone.
       </p>
     </section>
- <!-- 4. RESET A STUDENT'S PASSWORD -->
+<!-- 4. RESET A STUDENT'S PASSWORD -->
     <section>
       <h2>Reset a student's password</h2>
       <p class="note">
@@ -419,8 +424,7 @@
         button.disabled = false;
       }
     });
-
-    // ---------- REMOVE A STUDENT ----------
+// ---------- REMOVE A STUDENT ----------
     const manageForm = document.getElementById("manage-form");
     const manageMessage = document.getElementById("manage-message");
     const statusButton = document.getElementById("status-btn");
@@ -629,8 +633,7 @@
         button.disabled = false;
       }
     });
-
-    // ---------- ADD MANY STUDENTS ----------
+// ---------- ADD MANY STUDENTS ----------
     const bulkForm = document.getElementById("bulk-form");
     const bulkText = document.getElementById("bulk-text");
     const bulkMessage = document.getElementById("bulk-message");
@@ -869,8 +872,7 @@
         button.disabled = false;
       }
     });
-
-    // ---------- CHANGE MY PASSWORD ----------
+// ---------- CHANGE MY PASSWORD ----------
     const pwForm = document.getElementById("password-form");
     const pwMessage = document.getElementById("pw-message");
 
