@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-school-title="{shortName} Analytics">Analytics</title>
+  <link rel="stylesheet" href="fees.css">
+  <style>
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat { padding: 10px; border: 2px solid #14532d; }
+    .stat b { display: block; font-size: 20px; color: #14532d; overflow-wrap: anywhere; }
+    .bar { margin: 10px 0; }
+    .bar .line { border: 0; padding: 0 0 3px; }
+    .track { height: 10px; background: #dfe8df; }
+    .fill { height: 10px; background: #14532d; }
+    @media print { body { background: #fff; } .tools { display: none; } section { break-inside: avoid; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  </style>
+  <link rel="stylesheet" href="watermark.css">
+</head>
+<body>
+  <header>
+    <a class="tools" href="admin.html">&larr; Back</a>
+    <h1>Analytics</h1>
+    <p data-school="name"></p>
+    <p class="msg" id="status" role="status">Loading...</p>
+  </header>
+  <main id="page" hidden>
+    <section>
+      <label for="session">Session</label>
+      <select id="session"></select>
+      <label for="term">Term</label>
+      <select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select>
+      <button type="button" class="wide tools" id="print">Download PDF</button>
+    </section>
+    <section><h2>Enrolment (now)</h2><div id="enrolment"></div></section>
+    <section><h2>Attendance</h2><div id="attendance"></div></section>
+    <section><h2>Fees</h2><div id="fees"></div></section>
+    <section><h2>Results</h2><div id="results"></div></section>
+  </main>
+  <script src="school-config.js"></script>
+  <script type="module" src="analytics.js"></script>
+</body>
+</html>
