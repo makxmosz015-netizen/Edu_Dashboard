@@ -22,8 +22,14 @@ form.addEventListener("change", function (event) {
   message.textContent = "";
 });
 
+const FEES_MESSAGE = "Your school fees are not complete. Please pay the balance to the school to view your results.";
+if (new URLSearchParams(window.location.search).has("fees")) message.textContent = FEES_MESSAGE;
+
 // Turn Firebase's technical errors into plain English
 function friendlyMessage(error, role) {
+  if (error.message === "fees-owing") {
+    return FEES_MESSAGE;
+  }
   if (error.message === "account-disabled") {
     return "This account has been deactivated. Please contact the school.";
   }
