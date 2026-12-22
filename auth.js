@@ -30,7 +30,13 @@ async function feesBlocked(uid, profile) {
 
 // Turn what the person typed into an email.
 // Teachers type a real email (has "@"). Students type an ID (no "@").
-function toEmail(loginName) {
+// Parents type their phone number.
+function toEmail(loginName, role) {
+  if (role === "parent") {
+    let n = loginName.replace(/\D/g, "");
+    if (n.length === 11 && n.startsWith("0")) n = "234" + n.slice(1);
+    return n + "@parents." + STUDENT_EMAIL_DOMAIN;
+  }
   const text = loginName.trim().toLowerCase();
   if (text.includes("@")) return text;
   return text + "@" + STUDENT_EMAIL_DOMAIN;
@@ -48,7 +54,7 @@ async function getProfile(uid) {
 export async function login(loginName, password, expectedRole) {
   const result = await signInWithEmailAndPassword(
     auth,
-    toEmail(loginName),
+    toEmail(loginName, expectedRole),
     password
   );
 
