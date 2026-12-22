@@ -317,7 +317,8 @@ requireLogin(function (user, profile) {
   fitToScreen();
   window.addEventListener("resize", fitToScreen);
 
-  if (profile.role === "teacher") {
+  if (profile.role === "teacher" || profile.role === "admin") {
+    if (profile.role === "admin") backLink.href = "admin.html";
     startTeacher(user);
   } else {
     startStudent();
