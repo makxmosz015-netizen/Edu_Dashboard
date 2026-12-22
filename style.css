@@ -662,3 +662,16 @@ body.view-only article > section thead th:nth-child(11) {
   }
   .editable-line:empty::before { content: "tap to type"; color: #999; }
 }
+/* Long subject lists (SS classes): tighter rows */
+@media print {
+  article > section table:has(#subject-list > tr:nth-child(26)) tbody th,
+  article > section table:has(#subject-list > tr:nth-child(26)) tbody td {
+    height: 13px; padding: 0 3px; font-size: 7px; line-height: 1.05;
+  }
+  article > section table:has(#subject-list > tr:nth-child(26)) tbody input {
+    display: block; height: 11px !important; min-height: 0;
+    padding: 0; font-size: 8px; line-height: 11px;
+  }
+  article > section table:has(#subject-list > tr:nth-child(26)) thead th:nth-child(1) { width: 30%; }
+  article > section table:has(#subject-list > tr:nth-child(26)) thead th:nth-child(9) { width: 8%; }
+}
