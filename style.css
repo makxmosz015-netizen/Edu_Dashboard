@@ -149,6 +149,12 @@ article > form fieldset {
   gap: 6px;
 }
 
+article > form fieldset,
+article > form p {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* each <p> becomes one row: label, field, label, field... */
 article > form p {
   margin: 0;
