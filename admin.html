@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="watermark.css">
+</head>
+
+<body>
+  <div class="topbar">
+    <img data-school-logo alt="" onerror="this.hidden = true">
+    <div class="titles">
+      <strong data-school="name">School</strong>
+      <span id="welcome">Checking login...</span>
+    </div>
+    <button type="button" id="logout">Log out</button>
+  </div>
+
+  <div class="shell">
+    <nav id="menu" aria-label="Dashboard menu">
+      <a href="#overview" data-view="overview">Overview</a>
+      <a href="#staff" data-view="staff">Staff</a>
+      <a href="#students" data-view="students">Students</a>
+      <a href="#classes" data-view="classes">Classes</a>
+      <a href="#subjects" data-view="subjects">Subjects</a>
+      <a href="#sessions" data-view="sessions">Sessions</a>
+      <a href="#results" data-view="results">Report cards</a>
+      <a href="#account" data-view="account">My account</a>
+      <span class="soon">Attendance <em>Soon</em></span>
+      <span class="soon">Fees <em>Soon</em></span>
+      <span class="soon">Parents <em>Soon</em></span>
+      <span class="soon">Analytics <em>Soon</em></span>
+    </nav>
+
+    <main>
+      <div id="loading">Loading your school...</div>
+
+      <!-- ================= OVERVIEW ================= -->
+      <section id="view-overview" hidden>
+        <h2>Overview</h2>
+        <div id="sub-alert"></div>
+        <div class="stats">
+          <div class="stat"><b id="st-students">0</b><span>Students</span></div>
+          <div class="stat"><b id="st-staff">0</b><span>Staff</span></div>
+          <div class="stat"><b id="st-classes">0</b><span>Classes</span></div>
+          <div class="stat"><b id="st-subjects">0</b><span>Subjects</span></div>
+        </div>
+        <div class="cols">
+          <div class="card">
+            <h3>Academic year</h3>
+            <p id="ov-academic" class="note" style="font-size:15px;color:#1c1c1c"></p>
+            <p style="margin:10px 0 0"><a class="btn small ghost" href="#sessions" style="text-decoration:none;display:inline-block">Change</a></p>
+          </div>
+          <div class="card">
+            <h3>Subscription</h3>
+            <p id="ov-sub" class="note" style="font-size:15px;color:#1c1c1c"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Students in each class</h3>
+          <div id="ov-bars"></div>
+        </div>
+        <div class="card">
+          <h3>Quick actions</h3>
+          <p style="margin:0;display:flex;flex-wrap:wrap;gap:8px">
+            <a class="btn small" href="#students" style="text-decoration:none">Add students</a>
+            <a class="btn small" href="#staff" style="text-decoration:none">Add a teacher</a>
+            <a class="btn small" href="#classes" style="text-decoration:none">Set up classes</a>
+            <a class="btn small" href="#results" style="text-decoration:none">Report cards</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= STAFF ================= -->
+      <section id="view-staff" hidden>
+        <h2>Staff</h2>
+        <div class="card">
+          <h3>Add a staff member</h3>
+          <form id="staff-form">
+            <div class="row2">
+              <div><label for="sf-name">Full name</label><input id="sf-name" autocomplete="off" required></div>
+              <div><label for="sf-email">Email address (they log in with this)</label><input id="sf-email" type="email" autocapitalize="none" autocomplete="off" required></div>
+              <div><label for="sf-password">Password (at least 6 characters)</label><input id="sf-password" minlength="6" autocomplete="off" required></div>
+              <div><label for="sf-phone">Phone (optional)</label><input id="sf-phone" type="tel" autocomplete="off"></div>
+              <div>
+                <label for="sf-role">Role</label>
+                <select id="sf-role"><option value="teacher">Teacher</option><option value="admin">Administrator</option></select>
+              </div>
+            </div>
+            <button class="btn" type="submit">Add staff member</button>
+            <p class="msg" id="sf-msg" role="alert"></p>
+          </form>
+          <p class="note">Teachers log in with the Teacher option, administrators with the Admin option on the login page.</p>
+        </div>
+        <div class="card">
+          <h3>All staff (<span id="staff-count">0</span>)</h3>
+          <div id="staff-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- ================= STUDENTS ================= -->
+      <section id="view-students" hidden>
+        <h2>Students</h2>
+        <div class="card">
+          <h3>Add a student</h3>
+          <form id="student-form">
+            <div class="row2">
+              <div><label for="sd-name">Full name</label><input id="sd-name" autocomplete="off" required></div>
+              <div><label for="sd-id">Student ID (letters and numbers)</label><input id="sd-id" pattern="[A-Za-z0-9_-]+" title="Letters, numbers, - or _ only" autocapitalize="none" autocomplete="off" required></div>
+              <div><label for="sd-class">Class</label><input id="sd-class" list="class-options" placeholder="SS 2A" autocomplete="off"></div>
+              <div><label for="sd-gender">Sex</label><select id="sd-gender"><option value="">-</option><option>Male</option><option>Female</option></select></div>
+              <div><label for="sd-guardian">Parent or guardian (optional)</label><input id="sd-guardian" autocomplete="off"></div>
+              <div><label for="sd-gphone">Guardian phone (optional)</label><input id="sd-gphone" type="tel" autocomplete="off"></div>
+              <div><label for="sd-password">Password for the student (at least 6 characters)</label><input id="sd-password" minlength="6" autocomplete="off" required></div>
+            </div>
+            <button class="btn" type="submit">Add student</button>
+            <p class="msg" id="sd-msg" role="alert"></p>
+          </form>
+          <datalist id="class-options"></datalist>
+        </div>
+
+        <div class="card">
+          <h3>Add many students</h3>
+          <p class="note">One student per line: <strong>Full name, Student ID, Class</strong> (class is optional). Passwords are made for you and shown only once. Copy them.</p>
+          <form id="bulk-form">
+            <label for="bk-text">Student list</label>
+            <textarea id="bk-text" rows="6" required></textarea>
+            <button class="btn" type="submit">Add all students</button>
+            <p class="msg" id="bk-msg" role="alert"></p>
+            <div id="bk-result"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>All students (<span id="student-count">0</span>)</h3>
+          <div class="toolbar">
+            <input id="sd-search" type="search" placeholder="Search name or ID" autocomplete="off">
+            <select id="sd-filter-class"></select>
+            <select id="sd-filter-status"><option value="active">Active</option><option value="left">Left school</option><option value="all">All</option></select>
+          </div>
+          <div id="student-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- ================= CLASSES ================= -->
+      <section id="view-classes" hidden>
+        <h2>Classes</h2>
+        <div class="card">
+          <h3>Add a class</h3>
+          <form id="class-form">
+            <div class="row2">
+              <div><label for="cl-name">Class name</label><input id="cl-name" placeholder="SS 2A" autocomplete="off" required></div>
+              <div><label for="cl-level">Level</label><select id="cl-level"></select></div>
+              <div><label for="cl-teacher">Form teacher (optional)</label><select id="cl-teacher"></select></div>
+            </div>
+            <button class="btn" type="submit">Add class</button>
+            <p class="msg" id="cl-msg" role="alert"></p>
+          </form>
+          <p class="note">Type the class name exactly as you will type it for students, for example SS 2A. Students are counted by this name.</p>
+        </div>
+        <div class="card">
+          <h3>All classes (<span id="class-count">0</span>)</h3>
+          <div id="class-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- ================= SUBJECTS ================= -->
+      <section id="view-subjects" hidden>
+        <h2>Subjects</h2>
+        <div class="card">
+          <h3>Add a subject</h3>
+          <form id="subject-form">
+            <div class="row2">
+              <div><label for="sb-name">Subject name</label><input id="sb-name" autocomplete="off" required></div>
+              <div><label for="sb-level">Level</label><select id="sb-level"></select></div>
+            </div>
+            <button class="btn" type="submit">Add subject</button>
+            <p class="msg" id="sb-msg" role="alert"></p>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Start from the standard list</h3>
+          <p class="note">Adds the standard subjects for a level (the same lists the report card uses). Subjects you already have are skipped.</p>
+          <div class="row2">
+            <div><label for="seed-level">Level</label><select id="seed-level"></select></div>
+          </div>
+          <button class="btn alt" type="button" id="seed-btn">Add the standard subjects</button>
+          <p class="msg" id="seed-msg" role="alert"></p>
+        </div>
+        <div class="card">
+          <h3>All subjects (<span id="subject-count">0</span>)</h3>
+          <div id="subject-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- ================= SESSIONS ================= -->
+      <section id="view-sessions" hidden>
+        <h2>Academic sessions and terms</h2>
+        <div class="card">
+          <h3>Current term</h3>
+          <p class="note">The teacher and report card pages start on this session and term.</p>
+          <form id="academic-form">
+            <div class="row2">
+              <div><label for="ac-session">Session</label><select id="ac-session"></select></div>
+              <div><label for="ac-term">Term</label>
+                <select id="ac-term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+              <div><label for="ac-next">Next term begins (optional)</label><input id="ac-next" type="date"></div>
+            </div>
+            <button class="btn" type="submit">Save current term</button>
+            <p class="msg" id="ac-msg" role="alert"></p>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Add a session</h3>
+          <form id="session-form">
+            <label for="ss-name">Session (for example 2026/2027)</label>
+            <input id="ss-name" pattern="[0-9]{4}/[0-9]{4}" title="Example: 2026/2027" required autocomplete="off">
+            <button class="btn" type="submit">Add session</button>
+            <p class="msg" id="ss-msg" role="alert"></p>
+          </form>
+        </div>
+        <div class="card">
+          <h3>All sessions</h3>
+          <div id="session-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- ================= REPORT CARDS ================= -->
+      <section id="view-results" hidden>
+        <h2>Examinations and report cards</h2>
+        <div class="card">
+          <h3>Open a report card</h3>
+          <form id="rc-form">
+            <div class="row2">
+              <div><label for="rc-student">Student</label><select id="rc-student" required></select></div>
+              <div><label for="rc-term">Term</label>
+                <select id="rc-term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+              <div><label for="rc-session">Session</label><input id="rc-session" pattern="[0-9]{4}/[0-9]{4}" required></div>
+            </div>
+            <button class="btn" type="submit">Open report card</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Class results, passwords and more</h3>
+          <p class="note">Class averages, positions, password resets and removing students are on the teacher page. You can open it with your admin login.</p>
+          <p style="margin:10px 0 0"><a class="btn" href="teacher.html" style="text-decoration:none;display:inline-block">Open the teacher page</a></p>
+        </div>
+      </section>
+
+      <!-- ================= MY ACCOUNT ================= -->
+      <section id="view-account" hidden>
+        <h2>My account</h2>
+        <div class="card">
+          <h3>Change my password</h3>
+          <form id="pw-form">
+            <label for="pw-current">Current password</label><input id="pw-current" type="password" autocomplete="current-password" required>
+            <label for="pw-new">New password (at least 6 characters)</label><input id="pw-new" type="password" minlength="6" autocomplete="new-password" required>
+            <label for="pw-confirm">Type the new password again</label><input id="pw-confirm" type="password" minlength="6" autocomplete="new-password" required>
+            <button class="btn" type="submit">Change password</button>
+            <p class="msg" id="pw-msg" role="alert"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="editor">
+    <form method="dialog" id="editor-form">
+      <h3 id="editor-title"></h3>
+      <div id="editor-fields"></div>
+      <p class="msg err" id="editor-msg"></p>
+      <div class="buttons">
+        <button type="button" class="btn alt" id="editor-cancel">Cancel</button>
+        <button type="submit" class="btn" id="editor-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="school-config.js"></script>
+  <script src="subject-lists.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
