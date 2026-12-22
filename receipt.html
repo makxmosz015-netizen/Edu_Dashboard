@@ -57,7 +57,7 @@
     }
 
     requireLogin(async function (user, profile) {
-      document.getElementById("back").href = profile.role === "student" ? "my-fees.html" : "fees.html";
+      document.getElementById("back").href = profile.role === "student" ? "my-fees.html" : profile.role === "parent" ? "parent.html" : "fees.html";
       try {
         const snapshot = await getDoc(doc(db, "fees", params.get("student") || ""));
         const account = snapshot.data();
