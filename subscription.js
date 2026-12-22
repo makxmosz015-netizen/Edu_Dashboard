@@ -13,7 +13,7 @@ import { db } from "./firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { hashPin } from "./pin-hash.js";
 
-const PIN_KEY = "school-pin-ok";
+const PIN_KEY = "edu-school-pin-ok";
 const PIN_HOURS = 8;
 
 // Read the subscription document.
