@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt</title>
+  <link rel="stylesheet" href="fees.css">
+  <style>
+    article { max-width: 520px; margin: 0 auto; padding: 20px; background: #fff; border: 3px double #14532d; }
+    article header { text-align: center; }
+    article header img { width: 70px; height: 70px; object-fit: contain; }
+    article header p { margin: 2px 0; font-size: 13px; }
+    .tools { display: flex; justify-content: space-between; align-items: center; max-width: 520px; margin: 0 auto 12px; }
+    @page { size: A4; margin: 12mm; }
+    @media print { body { padding: 0; background: #fff; } .tools { display: none; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <div class="tools">
+    <a class="link" href="#" id="back">&larr; Back</a>
+    <button type="button" id="download" disabled>Download PDF</button>
+  </div>
+  <article>
+    <header>
+      <img data-school-logo alt="" onerror="this.hidden = true">
+      <h1 data-school="name">School</h1>
+      <p data-school="addressLine1"></p>
+      <p data-school="addressLine2"></p>
+      <h2>Payment receipt</h2>
+    </header>
+    <div id="lines">Loading...</div>
+    <p style="margin-top:40px">Signature: ______________________</p>
+  </article>
+  <script src="school-config.js"></script>
+  <script type="module">
+    import { requireLogin } from "./auth.js";
+    import { db } from "./firebase-config.js";
+    import { naira } from "./fee-tools.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const params = new URLSearchParams(window.location.search);
+    const lines = document.getElementById("lines");
+    const download = document.getElementById("download");
+    download.addEventListener("click", function () { window.print(); });
+
+    function line(label, value) {
+      const row = document.createElement("div");
+      row.className = "line";
+      const a = document.createElement("span"), b = document.createElement("strong");
+      a.textContent = label;
+      b.textContent = value;
+      row.append(a, b);
+      lines.append(row);
+    }
+
+    requireLogin(async function (user, profile) {
+      document.getElementById("back").href = profile.role === "student" ? "my-fees.html" : "fees.html";
+      try {
+        const snapshot = await getDoc(doc(db, "fees", params.get("student") || ""));
+        const account = snapshot.data();
+        const p = account.payments.find(function (x) { return x.receiptNo === params.get("no"); });
+        if (!p) throw new Error("missing");
+        lines.textContent = "";
+        line("Receipt number", p.receiptNo);
+        line("Date", p.date);
+        line("Received from", account.name);
+        line("Student ID", account.studentId);
+        line("Class", account.className);
+        line("For", p.term + " " + p.session);
+        line("Method", p.method);
+        line("Amount paid", naira(p.amount));
+        line("Balance after payment", naira(p.balanceAfter));
+        document.title = "Receipt " + p.receiptNo;
+        download.disabled = false;
+      } catch (error) {
+        lines.textContent = "Receipt not found.";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-school-title="{shortName} My Fees">My Fees</title>
+  <link rel="stylesheet" href="fees.css">
+  <link rel="stylesheet" href="watermark.css">
+</head>
+<body>
+  <header>
+    <a href="student.html">&larr; Back</a>
+    <h1>My fees</h1>
+    <p class="msg" id="status" role="status">Loading...</p>
+  </header>
+  <main>
+    <section><h2>Bills</h2><div id="bills"></div><p class="total" id="balance"></p></section>
+    <section><h2>Payments and receipts</h2><div id="payments"></div></section>
+  </main>
+  <script src="school-config.js"></script>
+  <script type="module">
+    import { requireRole } from "./auth.js";
+    import { db } from "./firebase-config.js";
+    import { feeKey, naira, totals } from "./fee-tools.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    function add(box, tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      box.append(node);
+      return node;
+    }
+
+    requireRole("student", async function (user, profile) {
+      const status = document.getElementById("status");
+      const key = feeKey(user.uid, profile);
+      let account;
+      try {
+        const snapshot = await getDoc(doc(db, "fees", key));
+        account = snapshot.exists() ? snapshot.data() : { bills: [], payments: [] };
+      } catch (error) { status.textContent = "Could not load your fees."; return; }
+      status.textContent = profile.name;
+
+      const bills = document.getElementById("bills");
+      account.bills.forEach(function (bill) {
+        add(bills, "h2", bill.term + " " + bill.session);
+        bill.items.forEach(function (item) {
+          const line = add(bills, "div", "", "line");
+          add(line, "span", item.name);
+          add(line, "span", naira(item.amount));
+        });
+        const line = add(bills, "div", "", "line total");
+        add(line, "span", "Total");
+        add(line, "span", naira(bill.total));
+      });
+      if (!account.bills.length) add(bills, "p", "No fees have been billed yet.");
+
+      const t = totals(account);
+      const balance = document.getElementById("balance");
+      balance.textContent = "Paid " + naira(t.paid) + " · Balance " + naira(t.owing);
+      if (t.owing > 0) balance.className = "total owing";
+
+      const payments = document.getElementById("payments");
+      account.payments.slice().reverse().forEach(function (p) {
+        const card = add(payments, "div", "", "card");
+        add(card, "strong", naira(p.amount) + " · " + p.method);
+        add(card, "small", p.date + " · " + p.receiptNo);
+        add(card, "a", "Download receipt (PDF)", "link").href =
+          "receipt.html?student=" + encodeURIComponent(key) + "&no=" + encodeURIComponent(p.receiptNo);
+      });
+      if (!account.payments.length) add(payments, "p", "No payments yet.");
+    });
+  </script>
+</body>
+</html>

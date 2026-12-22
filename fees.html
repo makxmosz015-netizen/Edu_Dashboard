@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-school-title="{shortName} Fees">Fees</title>
+  <link rel="stylesheet" href="fees.css">
+  <link rel="stylesheet" href="watermark.css">
+</head>
+<body>
+  <header>
+    <a href="teacher.html" id="back">&larr; Back</a>
+    <h1>Fees</h1>
+    <p class="msg" id="status" role="status">Loading...</p>
+  </header>
+  <main id="page" hidden>
+    <section>
+      <label for="class">Class</label>
+      <select id="class"></select>
+      <div class="admin">
+        <label for="session">Session</label>
+        <select id="session"></select>
+        <label for="term">Term</label>
+        <select id="term">
+          <option>First Term</option><option>Second Term</option><option>Third Term</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="admin">
+      <h2 id="items-title">Fee items for the class</h2>
+      <div id="items"></div>
+      <button type="button" class="grey" id="add-item">+ Add item</button>
+      <p class="total" id="items-total"></p>
+      <button type="button" class="wide" id="save-items">Save and bill this class</button>
+      <button type="button" class="wide grey" id="cancel-own" hidden>Back to class fees</button>
+    </section>
+
+    <section id="pay-box" hidden>
+      <h2 id="pay-name"></h2>
+      <div id="pay-summary"></div>
+      <label for="amount">Amount paid</label>
+      <input type="number" id="amount" min="0" step="0.01" inputmode="decimal">
+      <label for="date">Date</label>
+      <input type="date" id="date">
+      <label for="method">Method</label>
+      <select id="method"><option>Cash</option><option>Bank transfer</option><option>POS</option></select>
+      <button type="button" class="wide" id="record">Record payment</button>
+      <button type="button" class="wide grey" id="own-items">Change this student's items</button>
+      <div id="history"></div>
+    </section>
+
+    <section>
+      <h2>Students</h2>
+      <p id="class-summary"></p>
+      <div id="students"></div>
+    </section>
+  </main>
+  <script src="school-config.js"></script>
+  <script type="module" src="fees.js"></script>
+</body>
+</html>

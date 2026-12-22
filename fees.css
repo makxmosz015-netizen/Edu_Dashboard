@@ -1,0 +1,25 @@
+body { margin: 0; padding: 16px; background: #e6f1e6; font-family: Arial, sans-serif; }
+header, main { max-width: 520px; margin: 0 auto; }
+header { padding-bottom: 12px; }
+header a, h1, h2, label { color: #14532d; }
+h1 { margin: 8px 0 0; font-size: 22px; }
+h2 { margin: 0 0 8px; font-size: 17px; }
+section { margin-bottom: 16px; padding: 16px; background: #fff; border: 3px solid #14532d; }
+label { display: block; margin: 12px 0 4px; font-weight: bold; }
+input, select { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #b7ccb7; background: #fff; }
+button { margin-top: 10px; padding: 11px 14px; border: 0; background: #14532d; color: #fff; font-size: 15px; font-weight: bold; }
+button.wide { width: 100%; }
+button.red { background: #b3261e; }
+button.grey { background: #555; }
+button:disabled { opacity: 0.6; }
+.row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.row input:first-child { flex: 2; }
+.row input { flex: 1; min-width: 0; }
+.row button { margin-top: 0; }
+.line { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #ddd; }
+.card { padding: 10px 0; border-bottom: 2px solid #b7ccb7; }
+.card small { display: block; color: #444; margin-top: 3px; }
+.owing, .card small.owing { color: #b3261e; font-weight: bold; }
+.total { font-weight: bold; font-size: 17px; }
+.msg { min-height: 1.4em; font-weight: bold; color: #14532d; }
+a.link { color: #14532d; font-weight: bold; }
