@@ -1,39 +1,17 @@
-// firebase-config.js - connects the website to the RIGHT school's Firebase
-//
-// Every school has its own Firebase (see school-config.js). When a school types
-// its PIN, the site remembers the school code, and from then on this file
-// connects to that school's database only. Schools never see each other's data.
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-export let auth = null;
-export let db = null;
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAG2ETI_43AipeQw7tpxGadvkh8dwXbEy0",
+  authDomain: "edu-dashboard-ba626.firebaseapp.com",
+  projectId: "edu-dashboard-ba626",
+  storageBucket: "edu-dashboard-ba626.firebasestorage.app",
+  messagingSenderId: "831789938163",
+  appId: "1:831789938163:web:dae4103edb74cdb8578e86"
+};
 
-// Students log in with an ID; this ending turns it into an email
-export let STUDENT_EMAIL_DOMAIN = "students.school";
-
-// Connect to one school's Firebase. Returns false if the code is unknown.
-export function useSchool(code) {
-  const school = (window.SCHOOLS || {})[code];
-  if (!school || !school.firebase) return false;
-
-  const app = getApps().find(function (a) { return a.name === code; }) || initializeApp(school.firebase, code);
-  auth = getAuth(app);
-  db = getFirestore(app);
-  STUDENT_EMAIL_DOMAIN = school.studentEmailDomain || ("students." + code + ".school");
-  return true;
-}
-
-// Remember which school this browser belongs to (done after a correct PIN).
-export function rememberSchool(code) {
-  try { localStorage.setItem("school-code", code); } catch (error) { /* ignore */ }
-  window.SCHOOL_CODE = code;
-}
-
-if (window.SCHOOL_CODE) {
-  useSchool(window.SCHOOL_CODE);
-} else if (!document.documentElement.hasAttribute("data-home")) {
-  // No school chosen yet: go to the home page to enter the PIN.
-  window.location.replace("index.html");
-}
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
