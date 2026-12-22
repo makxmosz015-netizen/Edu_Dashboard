@@ -104,6 +104,23 @@ service cloud.firestore {
       allow write: if licensed() && isAdmin();
     }
 
+    // ---------- Attendance (morning and afternoon register) ----------
+    // Staff can read. Only the class's form teacher can write.
+    function isFormTeacher(classId) {
+      return isTeacher()
+        && get(/databases/$(database)/documents/classes/$(classId)).data.formTeacherUid == request.auth.uid;
+    }
+    match /attendance/{recordId} {
+      allow read: if licensed() && isStaff();
+      allow create: if licensed()
+        && isFormTeacher(request.resource.data.classId)
+        && recordId == request.resource.data.classId + '_' + request.resource.data.date;
+      allow update: if licensed()
+        && isFormTeacher(resource.data.classId)
+        && request.resource.data.classId == resource.data.classId
+        && request.resource.data.date == resource.data.date;
+    }
+
     // Everything else is closed
     match /{document=**} {
       allow read, write: if false;
