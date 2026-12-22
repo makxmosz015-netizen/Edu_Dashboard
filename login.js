@@ -15,6 +15,8 @@ form.addEventListener("change", function (event) {
 
   if (event.target.value === "teacher" || event.target.value === "admin") {
     nameLabel.textContent = "Email address";
+  } else if (event.target.value === "parent") {
+    nameLabel.textContent = "Phone number";
   } else {
     nameLabel.textContent = "Student ID";
   }
@@ -68,6 +70,8 @@ form.addEventListener("submit", async function (event) {
       window.location.href = "admin.html";
     } else if (role === "teacher") {
       window.location.href = "teacher.html";
+    } else if (role === "parent") {
+      window.location.href = "parent.html";
     } else {
       window.location.href = "student.html";
     }
