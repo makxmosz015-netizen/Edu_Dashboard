@@ -6,6 +6,7 @@
 import { requireLogin } from "./auth.js";
 import { db } from "./firebase-config.js";
 import { classKey, studentKey } from "./attendance-tools.js";
+import { copyMarks } from "./parent-tools.js";
 import {
   collection, getDocs, getDoc, doc, setDoc, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -110,6 +111,18 @@ saveButton.addEventListener("click", async function () {
     await setDoc(doc(db, "attendance", chosen.id + "_" + date), data, { merge: true });
     record = Object.assign({}, record, data);
     status.textContent = "Saved at " + new Date().toLocaleTimeString();
+    // a copy of each student's own marks, for the parent portal
+    const entries = students.filter(function (s) { return marks[studentKey(s.id, s.data)] !== undefined; })
+      .map(function (s) {
+        const day = { session: data.session, term: data.term };
+        day[half] = marks[studentKey(s.id, s.data)];
+        const entry = { uid: s.id, data: s.data, marks: {} };
+        entry.marks[date] = day;
+        return entry;
+      });
+    copyMarks(chosen.id, chosen.data.name, entries).catch(function () {
+      status.textContent = "Register saved, but parents' copy failed. Tap save again.";
+    });
   } catch (error) {
     status.textContent = "Could not save. Check your internet and that you are this class's form teacher.";
   }
