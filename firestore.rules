@@ -41,6 +41,18 @@ service cloud.firestore {
       return hasProfile() && me().role == 'student' && me().active == true;
     }
 
+    function isParent() {
+      return hasProfile() && me().role == 'parent' && me().active == true;
+    }
+    // Is this parent's child blocked for unpaid fees?
+    function childBlocked(uid) {
+      let child = get(/databases/$(database)/documents/users/$(uid)).data;
+      let id = child.get('studentId', '');
+      let key = id == '' ? uid : id.trim().lower().replace('/', '-');
+      let path = /databases/$(database)/documents/fees/$(key);
+      return exists(path) && get(path).data.blocked == true && get(path).data.owing > 0;
+    }
+
     // ---------- Subscription (PIN salt, hash, end date) ----------
     // The home page reads this before login. Nobody can write from the app;
     // you edit it in the Firebase console.
@@ -82,6 +94,11 @@ service cloud.firestore {
         // To show students only published cards, replace the line above with:
         // || (isStudent() && resource.data.studentUid == request.auth.uid && resource.data.published == true)
       );
+      // Parents: their own children, published cards only, not while blocked
+      allow read: if licensed() && isParent()
+        && resource.data.studentUid in me().childUids
+        && resource.data.published == true
+        && !childBlocked(resource.data.studentUid);
       allow write: if licensed() && isStaff();
     }
 
@@ -134,7 +151,8 @@ service cloud.firestore {
       return exists(path) && get(path).data.blocked == true && get(path).data.owing > 0;
     }
     match /fees/{key} {
-      allow get: if licensed() && (isStaff() || (isStudent() && key == feeKey()));
+      allow get: if licensed() && (isStaff() || (isStudent() && key == feeKey())
+        || (isParent() && key in me().childKeys));
       allow list: if licensed() && isStaff();
       allow create, delete: if licensed() && isAdmin();
       // only the admin records money; a teacher can only switch the block
@@ -143,6 +161,19 @@ service cloud.firestore {
     }
     match /feeStructures/{id} {
       allow read: if licensed() && isStaff();
+      allow write: if licensed() && isAdmin();
+    }
+
+    // ---------- Parent portal ----------
+    match /childAttendance/{id} {
+      allow read: if licensed() && (isStaff()
+        || (isParent() && resource.data.studentKey in me().childKeys));
+      allow write: if licensed()
+        && (isAdmin() || isFormTeacher(request.resource.data.classId))
+        && id == request.resource.data.studentKey + '_' + request.resource.data.classId;
+    }
+    match /announcements/{id} {
+      allow read: if licensed() && (isAdmin() || isParent());
       allow write: if licensed() && isAdmin();
     }
 
