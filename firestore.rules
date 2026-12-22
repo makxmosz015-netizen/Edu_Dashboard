@@ -5,7 +5,6 @@ service cloud.firestore {
 
     // ---------- Subscription lock ----------
     // True only when subscription/current exists and its end date is still in the future.
-    // To switch the lock OFF: delete "&& licensed()" from the rules below.
     function licensed() {
       return exists(/databases/$(database)/documents/subscription/current)
         && get(/databases/$(database)/documents/subscription/current).data.validUntil > request.time;
@@ -13,6 +12,33 @@ service cloud.firestore {
 
     function signedIn() {
       return request.auth != null;
+    }
+
+    // The signed-in person's own profile in the "users" collection
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return hasProfile() && me().role == 'admin' && me().active == true;
+    }
+
+    function isTeacher() {
+      return hasProfile() && me().role == 'teacher' && me().active == true;
+    }
+
+    // Admin or teacher
+    function isStaff() {
+      return isAdmin() || isTeacher();
+    }
+
+    function isStudent() {
+      return hasProfile() && me().role == 'student' && me().active == true;
     }
 
     // ---------- Subscription (PIN salt, hash, end date) ----------
@@ -23,14 +49,59 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ---------- Users (teachers and students) ----------
+    // ---------- Users ----------
+    // Everyone reads their own profile. Staff read all profiles.
+    // Admins manage everyone. Teachers manage STUDENTS only, so a teacher
+    // can never make a new admin or promote themselves.
     match /users/{userId} {
-      allow read, write: if signedIn() && licensed();
+      allow read: if licensed() && signedIn() && (request.auth.uid == userId || isStaff());
+
+      allow create: if licensed() && (
+        isAdmin()
+        || (isTeacher() && request.resource.data.role == 'student')
+      );
+
+      allow update: if licensed() && (
+        isAdmin()
+        || (isTeacher() && resource.data.role == 'student' && request.resource.data.role == 'student')
+      );
+
+      allow delete: if licensed() && (
+        isAdmin()
+        || (isTeacher() && resource.data.role == 'student')
+      );
     }
 
     // ---------- Report cards ----------
+    // Staff: read and write all cards.
+    // Students: read only their own card (the one whose studentUid is theirs).
     match /reportCards/{cardId} {
-      allow read, write: if signedIn() && licensed();
+      allow read: if licensed() && (
+        isStaff()
+        || (isStudent() && resource.data.studentUid == request.auth.uid)
+        // To show students only published cards, replace the line above with:
+        // || (isStudent() && resource.data.studentUid == request.auth.uid && resource.data.published == true)
+      );
+      allow write: if licensed() && isStaff();
+    }
+
+    // ---------- School set-up: classes, subjects, sessions, settings ----------
+    // Staff can read them. Only admins can change them.
+    match /classes/{id} {
+      allow read: if licensed() && isStaff();
+      allow write: if licensed() && isAdmin();
+    }
+    match /subjects/{id} {
+      allow read: if licensed() && isStaff();
+      allow write: if licensed() && isAdmin();
+    }
+    match /sessions/{id} {
+      allow read: if licensed() && isStaff();
+      allow write: if licensed() && isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if licensed() && isStaff();
+      allow write: if licensed() && isAdmin();
     }
 
     // Everything else is closed
