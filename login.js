@@ -13,7 +13,7 @@ const message = document.getElementById("message");
 form.addEventListener("change", function (event) {
   if (event.target.name !== "role") return;
 
-  if (event.target.value === "teacher") {
+  if (event.target.value === "teacher" || event.target.value === "admin") {
     nameLabel.textContent = "Email address";
   } else {
     nameLabel.textContent = "Student ID";
@@ -58,7 +58,9 @@ form.addEventListener("submit", async function (event) {
     await login(nameInput.value, passwordInput.value, role);
 
     // Success: go to the right portal
-    if (role === "teacher") {
+    if (role === "admin") {
+      window.location.href = "admin.html";
+    } else if (role === "teacher") {
       window.location.href = "teacher.html";
     } else {
       window.location.href = "student.html";
