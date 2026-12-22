@@ -174,7 +174,7 @@
         cards. This cannot be undone.
       </p>
     </section>
-    <!-- 4. RESET A STUDENT'S PASSWORD -->
+ <!-- 4. RESET A STUDENT'S PASSWORD -->
     <section>
       <h2>Reset a student's password</h2>
       <p class="note">
@@ -243,6 +243,7 @@
       query,
       where,
       getDocs,
+      getDoc,
       doc,
       setDoc,
       updateDoc,
@@ -336,7 +337,25 @@
       sessionInput.value = guessSession();
       document.getElementById("class-session").value = guessSession();
       loadStudents();
+      useSchoolTerm();
     });
+
+    // If the admin has set the current session and term, start on those
+    async function useSchoolTerm() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "academic"));
+        if (!snap.exists()) return;
+        const settings = snap.data();
+        if (settings.currentSession) {
+          sessionInput.value = settings.currentSession;
+          document.getElementById("class-session").value = settings.currentSession;
+        }
+        if (settings.currentTerm) {
+          document.getElementById("term-select").value = settings.currentTerm;
+          document.getElementById("class-term").value = settings.currentTerm;
+        }
+      } catch (error) { /* rules not updated yet: keep the guessed session */ }
+    }
 
     // ---------- ADD A STUDENT ----------
     // Creating a login normally signs you in as that new person.
@@ -747,8 +766,7 @@
       link.click();
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 2000);
     });
-
-    // ---------- RESET A STUDENT'S PASSWORD ----------
+// ---------- RESET A STUDENT'S PASSWORD ----------
     // The website cannot change another person's password. So we make a NEW
     // login with the new password and move the student's profile and report
     // cards across to it. (The old login must be deleted in Firebase first.)
