@@ -349,5 +349,6 @@ requireLogin(function (user, profile) {
     startTeacher(user);
   } else {
     startStudent();
+    if (profile.role === "parent") backLink.href = "parent.html";
   }
 });
