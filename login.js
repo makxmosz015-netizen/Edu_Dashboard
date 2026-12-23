@@ -79,3 +79,13 @@ form.addEventListener("submit", async function (event) {
     message.textContent = friendlyMessage(error, role);
   }
 });
+
+// Opened from an ID card QR code: fill in who it is (password still needed)
+const card = new URLSearchParams(window.location.search);
+const cardRole = form.querySelector('input[name="role"][value="' + (card.get("role") || "").replace(/[^a-z]/g, "") + '"]');
+if (cardRole && card.get("id")) {
+  cardRole.checked = true;
+  cardRole.dispatchEvent(new Event("change", { bubbles: true }));
+  nameInput.value = card.get("id");
+  passwordInput.focus();
+}
