@@ -162,17 +162,6 @@
     addMirrorField(details, "date", "Date");
     body.appendChild(details);
 
-    
-    // Behaviour and activity ratings (A to E)
-    const tables = document.querySelectorAll("aside section:nth-child(-n+2) table");
-    if (tables[0]) addRatingGroup("Behaviour (Affective Domain)", tables[0]);
-    if (tables[1]) addRatingGroup("Activities (Psychomotor Domain)", tables[1]);
-
-    // Remarks
-    const remarks = makeFieldset("Remarks");
-    addMirrorField(remarks, "teacher-remarks", "Class Teacher's Remarks");
-    addMirrorField(remarks, "principal-comments", "Principal's Comments");
-    body.appendChild(remarks);
 
     refresh(true);
   }
