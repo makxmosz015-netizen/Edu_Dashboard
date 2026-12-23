@@ -236,3 +236,119 @@
 
   build();
 })();
+// =========================================================
+// CSV entry: type or paste all of one student's scores at once
+// One subject per line:  Subject, CA, Exam
+// =========================================================
+(function () {
+  const panel = document.getElementById("quick-entry");
+  const list = document.getElementById("subject-list");
+  if (!panel || !list) return;
+
+  const box = document.createElement("fieldset");
+  box.innerHTML =
+    '<legend>Enter all scores at once (CSV)</legend>' +
+    '<p>One subject per line: <b>Subject, CA, Exam</b></p>' +
+    '<textarea id="csv-text" rows="10" style="width:100%;box-sizing:border-box;font-size:16px" ' +
+    'placeholder="Mathematics, 25, 60&#10;English Language, 22, 55"></textarea>' +
+    '<p><button type="button" id="csv-names">List the subjects</button> ' +
+    '<button type="button" id="csv-add">Add these scores</button></p>' +
+    '<label>Or choose a CSV file <input type="file" id="csv-file" accept=".csv,.txt,text/csv"></label>' +
+    '<p id="csv-result" role="status" style="white-space:pre-line;font-weight:bold"></p>';
+  panel.insertBefore(box, document.getElementById("quick-body"));
+
+  box.querySelectorAll("button").forEach(function (b) {
+    b.style.cssText = "width:100%;margin-bottom:8px;padding:12px;border:0;background:#14532d;color:#fff;font-size:16px;font-weight:bold";
+  });
+
+  const text = box.querySelector("#csv-text");
+  const result = box.querySelector("#csv-result");
+
+  // Short names a teacher may type
+  const SHORT = {
+    maths: "mathematics", math: "mathematics", english: "englishlanguage",
+    furthermaths: "furthermath", agric: "agricscience", govt: "government",
+    civic: "civicedu", civiceducation: "civicedu", literature: "litinenglish",
+    accounting: "financialacc", td: "technicaldrawing"
+  };
+  const plain = function (s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ""); };
+  const rows = function () { return Array.from(list.querySelectorAll("tr")); };
+  const nameOf = function (row) { return row.querySelector("th").textContent; };
+
+  function findRow(name) {
+    let key = plain(name);
+    if (!key) return null;
+    let found = rows().find(function (r) { return plain(nameOf(r)) === key; });
+    if (found) return found;
+    key = SHORT[key] || key;
+    found = rows().find(function (r) { return plain(nameOf(r)) === key; });
+    if (found) return found;
+    // the start of a name, only if just one subject starts that way
+    const close = rows().filter(function (r) { return plain(nameOf(r)).indexOf(key) === 0; });
+    return close.length === 1 ? close[0] : null;
+  }
+
+  box.querySelector("#csv-names").addEventListener("click", function () {
+    if (text.value.trim() && !confirm("Replace what is in the box?")) return;
+    text.value = rows().map(function (row) {
+      const inputs = row.querySelectorAll("input");
+      return nameOf(row) + ", " + inputs[0].value + ", " + inputs[1].value;
+    }).join("\n");
+  });
+
+  box.querySelector("#csv-file").addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      text.value = String(reader.result).trim();
+      result.textContent = "File loaded. Check it, then tap Add these scores.";
+    };
+    reader.readAsText(file);
+    this.value = "";
+  });
+
+  box.querySelector("#csv-add").addEventListener("click", function () {
+    let done = 0;
+    const problems = [];
+    const seen = [];
+
+    text.value.split(/\r?\n/).forEach(function (line, i) {
+      const parts = line.split(/[,;\t]/).map(function (p) {
+        return p.replace(/"/g, "").trim();
+      });
+      // Excel may add empty columns at the end
+      while (parts.length > 3 && parts[parts.length - 1] === "") parts.pop();
+      if (parts.join("") === "") return;                 // empty line
+      if (plain(parts[0]).indexOf("subject") === 0) return; // heading line
+
+      const where = "Line " + (i + 1) + " (" + (parts[0] || "no name") + "): ";
+      if (parts.length !== 3) { problems.push(where + "write Subject, CA, Exam"); return; }
+
+      const ca = parts[1], exam = parts[2];
+      if (ca === "" && exam === "") return;              // subject not taken
+
+      const bad = function (v, max) { return v !== "" && !(Number(v) >= 0 && Number(v) <= max); };
+      if (bad(ca, 30)) { problems.push(where + "CA must be 0 to 30"); return; }
+      if (bad(exam, 70)) { problems.push(where + "Exam must be 0 to 70"); return; }
+
+      const row = findRow(parts[0]);
+      if (!row) { problems.push(where + "subject not on this card"); return; }
+      if (seen.indexOf(row) >= 0) { problems.push(where + "subject typed twice, first one kept"); return; }
+      seen.push(row);
+
+      const inputs = row.querySelectorAll("input");
+      [ca, exam].forEach(function (value, n) {
+        if (value === "") return;
+        inputs[n].value = Number(value);
+        inputs[n].dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      done++;
+    });
+
+    result.textContent =
+      done + " subject(s) added." +
+      (done ? " Check them, then tap Save report card." : "") +
+      (problems.length ? "\nNot added:\n" + problems.join("\n") : "");
+  });
+})();
