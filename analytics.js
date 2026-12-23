@@ -5,36 +5,13 @@ import { requireRole } from "./auth.js";
 import { db } from "./firebase-config.js";
 import { naira, sum, round } from "./fee-tools.js";
 import { classKey } from "./attendance-tools.js";
+import { add, stats, donut, bars, columns, line, table, animate, GREEN, ORANGE, GREY } from "./charts.js";
 import { collection, getDocs, getDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
 let students = [], staff = [], parents = [], classNames = {}, accounts = [];
 let loadNumber = 0;
 
-function add(box, tag, text, className) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (className) node.className = className;
-  box.append(node);
-  return node;
-}
-function stats(box, pairs) {
-  const grid = add(box, "div", undefined, "stats");
-  pairs.forEach(function (p) {
-    const card = add(grid, "div", undefined, "stat");
-    add(card, "b", p[1]);
-    add(card, "span", p[0]);
-  });
-}
-// one labelled bar, value out of max
-function bar(box, label, text, value, max) {
-  const row = add(box, "div", undefined, "bar");
-  const line = add(row, "div", undefined, "line");
-  add(line, "span", label);
-  add(line, "strong", text);
-  const fill = add(add(row, "div", undefined, "track"), "div", undefined, "fill");
-  fill.style.width = (max > 0 ? Math.min(100, value / max * 100) : 0) + "%";
-}
 function percent(part, whole) { return whole > 0 ? Math.round(part / whole * 100) + "%" : "-"; }
 function name(value) { return classNames[classKey(value)] || value || "No class"; }
 function sorted(keys) { return keys.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }); }
@@ -44,74 +21,114 @@ async function read(q) {
   return rows;
 }
 
+const money = function (v) { return naira(Math.round(v)); };
+const asPercent = function (v) { return Math.round(v) + "%"; };
+const shortDay = function (d) { return new Date(d + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+const mean = function (list) { return Math.round(list.reduce(function (a, b) { return a + b; }, 0) / list.length * 10) / 10; };
+
 function showEnrolment() {
   const box = $("enrolment");
-  box.innerHTML = "";
+  box.textContent = "";
   stats(box, [["Students", students.length], ["Teachers", staff.length], ["Parents", parents.length],
     ["Classes", Object.keys(classNames).length]]);
+  if (students.length) {
+    const sex = function (letter) { return students.filter(function (s) { return String(s.gender || "").trim().toLowerCase().charAt(0) === letter; }).length; };
+    const girls = sex("f"), boys = sex("m");
+    const parts = [["Girls", girls, ORANGE], ["Boys", boys, GREEN]];
+    if (students.length > girls + boys) parts.push(["Not set", students.length - girls - boys, GREY]);
+    donut(box, parts, String(students.length), "students");
+  }
   const count = {};
   Object.values(classNames).forEach(function (n) { count[n] = 0; });
   students.forEach(function (s) { const n = name(s.class); count[n] = (count[n] || 0) + 1; });
-  const most = Math.max.apply(null, Object.values(count).concat(1));
-  sorted(Object.keys(count)).forEach(function (n) { bar(box, n, count[n], count[n], most); });
+  const rows = sorted(Object.keys(count)).map(function (n) { return [n, count[n]]; });
+  if (rows.length) {
+    add(box, "h3", "Students in each class");
+    columns(box, rows, "students");
+    table(box, rows);
+  }
+  animate(box);
 }
 
 function showAttendance(records) {
   const box = $("attendance");
-  box.innerHTML = "";
-  const byClass = {};
+  box.textContent = "";
+  const byClass = {}, byDay = {};
   let present = 0, total = 0;
   records.forEach(function (r) {
     const n = name(r.classKey);
-    byClass[n] = byClass[n] || { present: 0, total: 0 };
     ["am", "pm"].forEach(function (half) {
       Object.values(r[half] || {}).forEach(function (here) {
-        byClass[n].total++; total++;
-        if (here) { byClass[n].present++; present++; }
+        [byClass[n] || (byClass[n] = { present: 0, total: 0 }), byDay[r.date] || (byDay[r.date] = { present: 0, total: 0 })]
+          .forEach(function (c) { c.total++; if (here) c.present++; });
+        total++; if (here) present++;
       });
     });
   });
   if (!total) { add(box, "p", "No registers marked for this term."); return; }
-  stats(box, [["Attendance rate", percent(present, total)], ["Registers (class days)", records.length]]);
-  sorted(Object.keys(byClass)).forEach(function (n) {
-    const c = byClass[n];
-    bar(box, n, percent(c.present, c.total), c.present, c.total);
+  donut(box, [["Present", present, GREEN], ["Absent", total - present, ORANGE]], percent(present, total), "attendance");
+  const days = Object.keys(byDay).sort().map(function (d) {
+    return [shortDay(d), Math.round(byDay[d].present / byDay[d].total * 100)];
   });
+  add(box, "h3", "Attendance day by day");
+  line(box, days, 100, asPercent);
+  table(box, days.map(function (d) { return [d[0], d[1] + "%"]; }));
+  add(box, "h3", "By class");
+  bars(box, sorted(Object.keys(byClass)).map(function (n) {
+    const c = byClass[n];
+    return { label: n, value: c.present / c.total, text: percent(c.present, c.total) };
+  }), 1);
+  animate(box);
 }
 
 function showFees(session, term) {
   const box = $("fees");
-  box.innerHTML = "";
+  box.textContent = "";
   const same = function (x) { return x.session === session && x.term === term; };
-  const byClass = {};
+  const byClass = {}, byDay = {};
+  const group = function (n) { return byClass[n] || (byClass[n] = { billed: 0, paid: 0 }); };
   let billed = 0, paid = 0;
   accounts.forEach(function (a) {
-    (a.bills || []).filter(same).forEach(function (b) {
-      const n = name(b.className);
-      byClass[n] = byClass[n] || { billed: 0, paid: 0 };
-      byClass[n].billed += b.total; billed += b.total;
+    (a.bills || []).filter(same).forEach(function (b) { group(name(b.className)).billed += b.total; billed += b.total; });
+    (a.payments || []).filter(same).forEach(function (p) {
+      group(name(a.className)).paid += p.amount;
+      byDay[p.date] = (byDay[p.date] || 0) + p.amount;
+      paid += p.amount;
     });
-    const got = sum((a.payments || []).filter(same), "amount");
-    if (!got) return;
-    paid += got;
-    const n = name(a.className);
-    byClass[n] = byClass[n] || { billed: 0, paid: 0 };
-    byClass[n].paid += got;
   });
   const owing = accounts.filter(function (a) { return a.owing > 0; });
-  stats(box, [["Billed this term", naira(round(billed))], ["Paid for this term", naira(round(paid))],
-    ["Collected", percent(paid, billed)], ["Owing now (all terms)", naira(sum(owing, "owing"))],
-    ["Students owing", owing.length], ["Blocked", owing.filter(function (a) { return a.blocked; }).length]]);
-  sorted(Object.keys(byClass)).forEach(function (n) {
-    const c = byClass[n];
-    bar(box, n, naira(c.paid) + " of " + naira(c.billed), c.paid, c.billed);
-  });
+  stats(box, [["Billed this term", round(billed), money], ["Paid for this term", round(paid), money],
+    ["Owing now (all terms)", sum(owing, "owing"), money], ["Students owing", owing.length],
+    ["Blocked", owing.filter(function (a) { return a.blocked; }).length]]);
+  if (billed > 0) {
+    donut(box, [["Paid", round(paid), GREEN], ["Not yet paid", Math.max(0, round(billed - paid)), ORANGE]],
+      percent(paid, billed), "collected", money);
+  }
+  let running = 0;
+  const days = Object.keys(byDay).sort().map(function (d) { running = round(running + byDay[d]); return [shortDay(d), running]; });
+  if (days.length) {
+    add(box, "h3", "Money received (running total)");
+    line(box, days, running, function (v, axis) {
+      return axis ? "\u20a6" + new Intl.NumberFormat("en", { notation: "compact" }).format(v) : money(v);
+    });
+    table(box, days.map(function (d) { return [d[0], money(d[1])]; }));
+  }
+  const names = sorted(Object.keys(byClass));
+  if (names.length) {
+    add(box, "h3", "Collected by class");
+    bars(box, names.map(function (n) {
+      const c = byClass[n];
+      return { label: n, value: c.billed ? c.paid / c.billed : 0, text: percent(c.paid, c.billed), note: money(c.paid) + " of " + money(c.billed) };
+    }), 1);
+  }
+  animate(box);
 }
 
 function showResults(cards) {
   const box = $("results");
-  box.innerHTML = "";
-  const byClass = {}, bySubject = {};
+  box.textContent = "";
+  if (!cards.length) { add(box, "p", "No report cards saved for this term."); return; }
+  const byClass = {}, bySubject = {}, averages = [];
   let passed = 0, failed = 0;
   cards.forEach(function (card) {
     const info = card.info || {};
@@ -120,31 +137,44 @@ function showResults(cards) {
     const average = parseFloat(info["student-average"]);
     const n = name(info.class);
     if (!isNaN(average)) {
-      byClass[n] = byClass[n] || [];
-      byClass[n].push({ name: info.name || "", average: average });
+      averages.push(average);
+      (byClass[n] || (byClass[n] = [])).push({ name: info.name || "", average: average });
     }
     (card.subjects || []).forEach(function (s) {
       const score = parseFloat(s.total);
-      if (isNaN(score)) return;
-      bySubject[s.name] = bySubject[s.name] || [];
-      bySubject[s.name].push(score);
+      if (!isNaN(score)) (bySubject[s.name] || (bySubject[s.name] = [])).push(score);
     });
   });
-  if (!cards.length) { add(box, "p", "No report cards saved for this term."); return; }
-  const mean = function (list) { return Math.round(list.reduce(function (a, b) { return a + b; }, 0) / list.length * 10) / 10; };
-  stats(box, [["Report cards saved", cards.length], ["Published", cards.filter(function (c) { return c.published; }).length],
-    ["Marked pass", passed], ["Marked fail", failed]]);
-  add(box, "h2", "Class averages and top student");
-  sorted(Object.keys(byClass)).forEach(function (n) {
-    const list = byClass[n].slice().sort(function (a, b) { return b.average - a.average; });
-    const value = mean(list.map(function (s) { return s.average; }));
-    bar(box, n, value + "%", value, 100);
-    add(box, "p", "Top: " + list[0].name + " (" + list[0].average + "%)");
-  });
-  add(box, "h2", "Subject averages (lowest first)");
-  Object.keys(bySubject).map(function (s) { return [s, mean(bySubject[s])]; })
-    .sort(function (a, b) { return a[1] - b[1]; })
-    .forEach(function (s) { bar(box, s[0], s[1] + "%", s[1], 100); });
+  stats(box, [["Report cards saved", cards.length], ["Published", cards.filter(function (c) { return c.published; }).length]]);
+  if (passed + failed) {
+    donut(box, [["Pass", passed, GREEN], ["Fail", failed, ORANGE]], percent(passed, passed + failed), "pass rate");
+  }
+  if (averages.length) {
+    const bands = [["0-39", 0], ["40-49", 40], ["50-59", 50], ["60-69", 60], ["70-79", 70], ["80-100", 80]];
+    const rows = bands.map(function (b, i) {
+      const top = i + 1 < bands.length ? bands[i + 1][1] : Infinity;
+      return [b[0], averages.filter(function (a) { return a >= b[1] && a < top; }).length];
+    });
+    add(box, "h3", "Students by average score");
+    columns(box, rows, "students");
+    table(box, rows);
+  }
+  const classesShown = sorted(Object.keys(byClass));
+  if (classesShown.length) {
+    add(box, "h3", "Class averages");
+    bars(box, classesShown.map(function (n) {
+      const list = byClass[n].slice().sort(function (a, b) { return b.average - a.average; });
+      const value = mean(list.map(function (s) { return s.average; }));
+      return { label: n, value: value, text: value + "%", note: "Top: " + list[0].name + " (" + list[0].average + "%)" };
+    }), 100);
+  }
+  const subjects = Object.keys(bySubject).map(function (s) { return [s, mean(bySubject[s])]; })
+    .sort(function (a, b) { return a[1] - b[1]; });
+  if (subjects.length) {
+    add(box, "h3", "Subject averages (lowest first)");
+    bars(box, subjects.map(function (s) { return { label: s[0], value: s[1], text: s[1] + "%" }; }), 100);
+  }
+  animate(box);
 }
 
 async function show() {
