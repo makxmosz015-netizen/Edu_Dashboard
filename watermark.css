@@ -43,3 +43,114 @@ article::before {
     display: none;
   }
 }
+/* ========== ICONS ========== */
+:is(a, h1, h2, h3, b, button)::before {
+  content: var(--on, none);
+  display: inline-block;
+  width: var(--s, 1.5em);
+  height: var(--s, 1.5em);
+  margin-right: 7px;
+  vertical-align: -0.35em;
+  background: var(--paint, currentColor);
+  -webkit-mask: var(--cut, var(--i) center / contain no-repeat);
+  mask: var(--cut, var(--i) center / contain no-repeat);
+}
+
+/* Admin menu */
+#menu a[href="#overview"] { --on:""; --i:url(overview.png) }
+#menu a[href="#staff"] { --on:""; --paint:url(staff-management.png) center/contain no-repeat; --cut:none }
+#menu a[href="#students"] { --on:""; --i:url(education.png) }
+#menu a[href="#classes"] { --on:""; --i:url(training.png) }
+#menu a[href="#subjects"] { --on:""; --paint:url(books.png) center/contain no-repeat; --cut:none }
+#menu a[href="#sessions"] { --on:""; --i:url(calendar.png) }
+#menu a[href="#results"] { --on:""; --i:url(report-card.png) }
+#menu a[href="#account"] { --on:""; --i:url(user.png) }
+#menu a[href="attendance.html"] { --on:""; --paint:url(attendance.png) center/contain no-repeat; --cut:none }
+#menu a[href="fees.html"] { --on:""; --i:url(tuition-fees.png) }
+#menu a[href="parents.html"] { --on:""; --i:url(father-and-son.png) }
+#menu a[href="analytics.html"] { --on:""; --paint:url(analysis.png) center/contain no-repeat; --cut:none }
+#menu a[href="idcards.html"] { --on:""; --i:url(id-card.png) }
+
+/* Admin page headings */
+#view-overview > h2 { --on:""; --i:url(overview.png); --s:34px }
+#view-staff > h2 { --on:""; --paint:url(staff-management.png) center/contain no-repeat; --cut:none; --s:34px }
+#view-students > h2 { --on:""; --i:url(education.png); --s:34px }
+#view-classes > h2 { --on:""; --i:url(training.png); --s:34px }
+#view-subjects > h2 { --on:""; --paint:url(books.png) center/contain no-repeat; --cut:none; --s:34px }
+#view-sessions > h2 { --on:""; --i:url(calendar.png); --s:34px }
+#view-results > h2 { --on:""; --i:url(report-card.png); --s:34px }
+#view-account > h2 { --on:""; --i:url(user.png); --s:34px }
+h3:has(+ #staff-form) { --on:""; --i:url(add.png) }
+h3:has(+ #student-form) { --on:""; --i:url(school.png) }
+h3:has(+ #class-form) { --on:""; --i:url(add.png) }
+h3:has(+ #subject-form) { --on:""; --i:url(add.png) }
+h3:has(#staff-count) { --on:""; --i:url(menu.png) }
+h3:has(#student-count) { --on:""; --i:url(menu.png) }
+h3:has(#class-count) { --on:""; --i:url(menu.png) }
+h3:has(#subject-count) { --on:""; --i:url(menu.png) }
+#st-students { --on:""; --i:url(education.png); --s:36px }
+#st-staff { --on:""; --paint:url(staff-management.png) center/contain no-repeat; --cut:none; --s:36px }
+#st-classes { --on:""; --i:url(training.png); --s:36px }
+#st-subjects { --on:""; --paint:url(books.png) center/contain no-repeat; --cut:none; --s:36px }
+a.btn.small[href="#students"] { --on:""; --i:url(school.png) }
+a.btn.small[href="#staff"] { --on:""; --i:url(add.png) }
+a.btn.small[href="#classes"] { --on:""; --i:url(add.png) }
+a.btn.small[href="#results"] { --on:""; --i:url(report-card.png) }
+
+/* Page titles */
+body:has(#open-form) h1 { --on:""; --i:url(training.png); --s:30px }
+body:has(a[href="my-fees.html"]) h1 { --on:""; --i:url(education.png); --s:30px }
+body:has(#news) h1 { --on:""; --i:url(father-and-son.png); --s:30px }
+body:has(#send-title) h1 { --on:""; --i:url(father-and-son.png); --s:30px }
+body:has(#pay-box) h1 { --on:""; --i:url(tuition-fees.png); --s:30px }
+body:has(#payments) h1 { --on:""; --i:url(tuition-fees.png); --s:30px }
+body:has(#back):has(#save) h1 { --on:""; --paint:url(attendance.png) center/contain no-repeat; --cut:none; --s:30px }
+body:has(#enrolment) h1 { --on:""; --paint:url(analysis.png) center/contain no-repeat; --cut:none; --s:30px }
+body:has(#save-settings) h1 { --on:""; --i:url(id-card.png); --s:30px }
+
+/* Section headings */
+section:has(> a[href="attendance.html"]) > h2 { --on:""; --paint:url(attendance.png) center/contain no-repeat; --cut:none }
+section:has(> a[href="fees.html"]) > h2 { --on:""; --i:url(tuition-fees.png) }
+section:has(> a[href="my-fees.html"]) > h2 { --on:""; --i:url(tuition-fees.png) }
+section:has(> #open-form) > h2 { --on:""; --i:url(report-card.png) }
+section:has(> #class-form) > h2 { --on:""; --i:url(overview.png) }
+section:has(> #add-student-form) > h2 { --on:""; --i:url(school.png) }
+section:has(> #bulk-form) > h2 { --on:""; --i:url(education.png) }
+section:has(> #manage-form) > h2 { --on:""; --i:url(menu.png) }
+section:has(> #reset-form) > h2 { --on:""; --i:url(user.png) }
+section:has(> #password-form) > h2 { --on:""; --i:url(user.png) }
+body:has(#login-link) main h2 { --on:""; --i:url(partnership.png); --s:30px }
+body:has(#login-button) main h2 { --on:""; --i:url(user.png) }
+
+/* Other headings */
+.card:has(> #ov-academic) > h3 { --on:""; --i:url(calendar.png) }
+.card:has(> #ov-sub) > h3 { --on:""; --i:url(tuition-fees.png) }
+.card:has(> #ov-bars) > h3 { --on:""; --paint:url(analysis.png) center/contain no-repeat; --cut:none }
+h3:has(+ #academic-form) { --on:""; --i:url(calendar.png) }
+h3:has(+ #session-form) { --on:""; --i:url(add.png) }
+h3:has(+ #rc-form) { --on:""; --i:url(report-card.png) }
+h3:has(+ #pw-form) { --on:""; --i:url(user.png) }
+#view-students .card:has(> #bulk-form) > h3 { --on:""; --i:url(education.png) }
+section:has(> #news) > h2 { --on:""; --i:url(partnership.png) }
+section:has(#post) > h2 { --on:""; --i:url(partnership.png) }
+#form-title { --on:""; --i:url(add.png) }
+body:has(#send-title) section:last-of-type > h2 { --on:""; --i:url(father-and-son.png) }
+#items-title { --on:""; --i:url(tuition-fees.png) }
+#pay-name { --on:""; --i:url(user.png) }
+body:has(#pay-box) section:last-of-type > h2 { --on:""; --i:url(education.png) }
+section:has(> #bills) > h2 { --on:""; --i:url(tuition-fees.png) }
+section:has(> #payments) > h2 { --on:""; --i:url(report-card.png) }
+section:has(> #enrolment) > h2 { --on:""; --i:url(education.png) }
+section:has(> #attendance) > h2 { --on:""; --paint:url(attendance.png) center/contain no-repeat; --cut:none }
+section:has(> #fees) > h2 { --on:""; --i:url(tuition-fees.png) }
+section:has(> #results) > h2 { --on:""; --i:url(report-card.png) }
+body:has(a[href="my-fees.html"]) section:has(ul) > h2 { --on:""; --i:url(report-card.png) }
+body:has(#save-settings) section:first-of-type > h2 { --on:""; --i:url(id-card.png) }
+
+/* Home and log out */
+a[href="index.html"] { --on:""; --i:url(home.png) }
+header > a[href="admin.html"] { --on:""; --i:url(home.png) }
+header > a[href="teacher.html"] { --on:""; --i:url(home.png) }
+header > a[href="student.html"] { --on:""; --i:url(home.png) }
+#back-link { --on:""; --i:url(home.png) }
+#logout { --on:""; --i:url(sign-out.png) }
