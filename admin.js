@@ -196,7 +196,7 @@ function classNames() {
   classes.forEach(function (c) { if (c.data.name && !seen[c.data.name.toLowerCase()]) { seen[c.data.name.toLowerCase()] = 1; names.push(c.data.name); } });
   return names;
 }
-function norm(text) { return (text || "").trim().toLowerCase(); }
+function norm(text) { return (text || "").toLowerCase().replace(/\s+/g, ""); }
 function activeStudents() { return students.filter(function (s) { return s.data.active !== false; }); }
 function activeTeachers() { return staff.filter(function (s) { return s.data.active !== false && s.data.role === "teacher"; }); }
 function currentSession() { return academic.currentSession || guessSession(); }
