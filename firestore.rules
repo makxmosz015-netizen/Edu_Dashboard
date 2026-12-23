@@ -177,6 +177,10 @@ service cloud.firestore {
       allow write: if licensed() && isAdmin();
     }
 
+    // Everyone signed in may see the stamp, because it prints on report cards
+    match /settings/stamp {
+      allow read: if licensed() && hasProfile();
+    }
     // ---------- ID card photos (admin only) ----------
     match /photos/{key} {
       allow read, write: if licensed() && isAdmin();
