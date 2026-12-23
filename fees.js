@@ -5,6 +5,7 @@
 // One record per student:  fees / studentKey
 // =========================================================
 import { requireLogin } from "./auth.js";
+import { logActivity } from "./activity.js";
 import { db } from "./firebase-config.js";
 import { feeKey, classKey, round, naira, sum, totals } from "./fee-tools.js";
 import {
@@ -117,6 +118,8 @@ $("save-items").addEventListener("click", async function () {
   try {
     if (ownItems) {
       await change(chosen, function (account) { putBill(account, items, true); });
+      logActivity("Fee items changed: " + chosen.data.name,
+        $("term").value + " " + $("session").value + ", total " + naira(sum(items, "amount")));
       say("Saved " + chosen.data.name + "'s items.");
       lock(false); showClassItems(); showStudents(); showPay(chosen);
       return;
@@ -133,6 +136,8 @@ $("save-items").addEventListener("click", async function () {
       await change(student, function (a) { putBill(a, items, false); });
       billed++;
     }
+    logActivity("Class billed: " + currentClass().data.name,
+      $("term").value + " " + $("session").value + ", " + naira(sum(items, "amount")) + " each, " + billed + " student(s)");
     say("Saved. Billed " + billed + " student(s)" + (skipped ? ", kept own items for " + skipped : "") + ".");
     showStudents();
     if (chosen) showPay(chosen);
@@ -165,6 +170,7 @@ function showPay(student) {
       b.disabled = true;
       try {
         await change(student, function (a) { a.payments = a.payments.filter(function (x) { return x.receiptNo !== p.receiptNo; }); });
+        logActivity("Payment DELETED: " + student.data.name, naira(p.amount) + " dated " + p.date + ", receipt " + p.receiptNo);
         showPay(student); showStudents();
       } catch (error) { say("Could not delete."); b.disabled = false; }
     }));
@@ -194,6 +200,8 @@ $("record").addEventListener("click", async function () {
     });
     $("amount").value = "";
     say("Payment recorded. Receipt " + receiptNo + ".");
+    logActivity("Payment recorded: " + student.data.name,
+      naira(amount) + " (" + $("method").value + "), receipt " + receiptNo);
     showPay(student); showStudents();
   } catch (error) { say("Could not save the payment. Check your internet."); }
   lock(false);
@@ -239,6 +247,7 @@ function showStudents() {
         try {
           await updateDoc(doc(db, "fees", key), { blocked: !blocked });
           account.blocked = !blocked;
+          logActivity((blocked ? "Unblocked: " : "Blocked: ") + student.data.name, "Owing " + naira(owing));
           showStudents();
         } catch (error) { say("Could not change the block."); b.disabled = false; }
       }));
