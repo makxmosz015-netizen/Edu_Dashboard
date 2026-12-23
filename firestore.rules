@@ -90,9 +90,7 @@ service cloud.firestore {
     match /reportCards/{cardId} {
       allow read: if licensed() && (
         isStaff()
-        || (isStudent() && resource.data.studentUid == request.auth.uid && !feesBlocked())
-        // To show students only published cards, replace the line above with:
-        // || (isStudent() && resource.data.studentUid == request.auth.uid && resource.data.published == true)
+        || (isStudent() && resource.data.studentUid == request.auth.uid && resource.data.published == true && !feesBlocked())
       );
       // Parents: their own children, published cards only, not while blocked
       allow read: if licensed() && isParent()
@@ -181,6 +179,16 @@ service cloud.firestore {
     match /settings/stamp {
       allow read: if licensed() && hasProfile();
     }
+    // ---------- Activity log ----------
+    // Staff add entries in their own name. Only the admin reads them.
+    // Nobody can edit or delete an entry from the app.
+    match /activity/{id} {
+      allow create: if licensed() && isStaff()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow read: if licensed() && isAdmin();
+    }
+
     // ---------- ID card photos (admin only) ----------
     match /photos/{key} {
       allow read, write: if licensed() && isAdmin();
