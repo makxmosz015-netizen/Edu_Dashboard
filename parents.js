@@ -187,6 +187,7 @@ function showParents() {
           showParents();
         } catch (error) { say("Could not change that."); b.disabled = false; }
       }));
+    card.append(el("span", " "), button("Reset password", "grey", function () { resetPassword(parent); }));
     list.append(card);
   });
   if (!parents.length) list.append(el("p", "No parents yet."));
