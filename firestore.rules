@@ -177,6 +177,11 @@ service cloud.firestore {
       allow write: if licensed() && isAdmin();
     }
 
+    // ---------- ID card photos (admin only) ----------
+    match /photos/{key} {
+      allow read, write: if licensed() && isAdmin();
+    }
+
     // Everything else is closed
     match /{document=**} {
       allow read, write: if false;
