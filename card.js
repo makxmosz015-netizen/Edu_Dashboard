@@ -5,6 +5,7 @@
 // Student opens:  report-card.html?card=CARD_ID   (view only)
 // =========================================================
 import { requireLogin } from "./auth.js";
+import { logActivity } from "./activity.js";
 import { db } from "./firebase-config.js";
 import { classKey, studentKey, countAttendance } from "./attendance-tools.js";
 import {
@@ -200,6 +201,35 @@ async function fillAttendance(studentUid, termName, session) {
   }
 }
 
+// ---------- what changed, for the activity log ----------
+function cardChanges(before, after) {
+  if (before === undefined) return "Saved (the old card could not be read)";
+  const lines = [];
+  const show = function (v) { return v === "" || v === undefined ? "blank" : v; };
+  const old = {};
+  ((before && before.subjects) || []).forEach(function (s) { old[s.name] = s; });
+
+  after.subjects.forEach(function (s) {
+    const o = old[s.name] || {};
+    const parts = [];
+    if ((o.classWork || "") !== s.classWork) parts.push("CA " + show(o.classWork) + " to " + show(s.classWork));
+    if ((o.exam || "") !== s.exam) parts.push("Exam " + show(o.exam) + " to " + show(s.exam));
+    if (parts.length) lines.push(s.name + ": " + parts.join(", "));
+    delete old[s.name];
+  });
+  Object.keys(old).forEach(function (name) {
+    if (old[name].classWork || old[name].exam) lines.push(name + ": removed from the card");
+  });
+
+  const wasPublished = !!(before && before.published);
+  if (wasPublished !== after.published) lines.push(after.published ? "Published" : "Unpublished");
+  if (((before && before.teacherRemarks) || "") !== after.teacherRemarks) lines.push("Teacher's remark changed");
+  if (((before && before.principalComments) || "") !== after.principalComments) lines.push("Principal's comment changed");
+  if (before && JSON.stringify(Object.entries(before.ratings || {}).sort()) !==
+      JSON.stringify(Object.entries(after.ratings).sort())) lines.push("Ratings changed");
+  return lines.join("\n");
+}
+
 // ---------- TEACHER mode ----------
 async function startTeacher(user) {
   // Button: load the subject list for the class typed on the card
@@ -283,8 +313,20 @@ async function startTeacher(user) {
       data.updatedBy = user.uid;
       data.updatedAt = serverTimestamp();
 
+      // read the saved card first, so the activity log can show what changed
+      let before;
+      try {
+        const old = await getDoc(doc(db, "reportCards", cardId));
+        before = old.exists() ? old.data() : null;
+      } catch (error) { before = undefined; }
+
       await setDoc(doc(db, "reportCards", cardId), data);
       status.textContent = "Saved at " + new Date().toLocaleTimeString();
+
+      const changes = cardChanges(before, data);
+      if (changes) {
+        logActivity("Report card: " + (data.info.name || "student"), termName + " " + session + "\n" + changes);
+      }
     } catch (error) {
       status.textContent = "Could not save. Check your internet and try again.";
     }
