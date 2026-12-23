@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opening...</title>
+</head>
+<body>
+  <p style="font-family:Arial,sans-serif">Opening your portal...</p>
+  <!-- The QR code on an ID card points here. It picks the school, then shows
+       the login page with the ID filled in. The password is still required. -->
+  <script src="school-config.js"></script>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      var code = p.get("s") || "";
+      if (!Object.prototype.hasOwnProperty.call(window.SCHOOLS, code)) {
+        window.location.replace("index.html");
+        return;
+      }
+      try {
+        localStorage.setItem("edu-school-code", code);
+        sessionStorage.setItem("edu-school-pin-ok", String(Date.now()));
+      } catch (error) { /* storage blocked: the login page copes */ }
+      window.location.replace("login.html?" + new URLSearchParams({ role: p.get("r") || "student", id: p.get("id") || "" }));
+    })();
+  </script>
+</body>
+</html>

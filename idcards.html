@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-school-title="{shortName} ID Cards">ID Cards</title>
+  <link rel="stylesheet" href="idcards.css">
+</head>
+<body>
+  <header>
+    <a href="admin.html">&larr; Back</a>
+    <h1>ID cards</h1>
+    <p class="msg" id="status" role="status">Loading...</p>
+  </header>
+  <main id="page" hidden>
+    <section>
+      <h2>Printed on every card</h2>
+      <label for="motto">School motto</label>
+      <input type="text" id="motto" maxlength="60" placeholder="LEARN • GROW • ACHIEVE">
+      <label for="contact">School phone number</label>
+      <input type="tel" id="contact" maxlength="30">
+      <button type="button" id="save-settings">Save</button>
+    </section>
+    <section>
+      <label for="kind">Cards for</label>
+      <select id="kind"><option value="student">Students</option><option value="staff">Staff</option></select>
+      <label for="class" id="class-label">Class</label>
+      <select id="class"></select>
+      <div id="people"></div>
+      <button type="button" id="all">Tick all</button>
+      <button type="button" class="wide" id="print">Print / save PDF of ticked cards</button>
+    </section>
+    <section id="preview-box" hidden style="padding:8px 0">
+      <div id="preview"></div>
+    </section>
+  </main>
+  <div id="sheet"></div>
+  <script src="school-config.js"></script>
+  <script type="module" src="idcards.js"></script>
+</body>
+</html>
