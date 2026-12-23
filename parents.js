@@ -262,3 +262,48 @@ requireRole("admin", async function (user) {
   showParents();
   showNews();
 });
+
+// ---------- reset a parent's forgotten password ----------
+import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { logActivity } from "./activity.js";
+
+async function resetPassword(parent) {
+  const email = parent.data.phone + "@" + PARENT_EMAIL_DOMAIN;
+  if (!confirm("FIRST delete this login in Firebase > Authentication > Users:\n\n" + email +
+      "\n\nHave you deleted it?")) return;
+  const password = prompt("New password for " + parent.data.name + " (at least 6 characters)");
+  if (password === null) return;
+  if (password.length < 6) { say("The password needs 6 or more characters."); return; }
+
+  say("Working...");
+  try {
+    // a second connection, so the admin stays logged in
+    const app = getApps().find(function (a) { return a.name === "parent-helper"; }) || initializeApp(firebaseConfig, "parent-helper");
+    const helper = getAuth(app);
+    let account;
+    try {
+      account = await createUserWithEmailAndPassword(helper, email, password);
+    } catch (error) {
+      if (error.code !== "auth/email-already-in-use") throw error;
+      // an earlier try may have stopped half way: carry on if the new password fits
+      account = await signInWithEmailAndPassword(helper, email, password);
+    }
+    const newId = account.user.uid;
+    await signOut(helper);
+    if (newId === parent.id) {
+      say("The old login is still there. Delete it in Firebase first, then try again.");
+      return;
+    }
+    await setDoc(doc(db, "users", newId), parent.data);
+    await deleteDoc(doc(db, "users", parent.id));
+    logActivity("Parent password reset: " + parent.data.name, "+" + parent.data.phone);
+    await load();
+    startForm(null);
+    showParents();
+    say("Done. Give " + parent.data.name + " the new password.");
+  } catch (error) {
+    say(error.code === "auth/invalid-credential" || error.code === "auth/wrong-password"
+      ? "The old login is still there. Delete it in Firebase first, then try again."
+      : "Could not reset the password. Check your internet and try again.");
+  }
+}
