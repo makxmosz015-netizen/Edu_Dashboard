@@ -83,9 +83,23 @@ function fillItems(items) {
   $("items").innerHTML = "";
   (items && items.length ? items : [{ name: "Tuition" }]).forEach(function (i) { addItemRow(i.name, i.amount); });
   itemsTotal();
+  freeze(false);
 }
+// Stop the items being changed once the class has been billed
+function freeze(on) {
+  $("items").querySelectorAll("input, button").forEach(function (e) { e.disabled = on; });
+  $("add-item").disabled = on;
+}
+function hasBill(student) {
+  const account = accounts[feeKey(student.id, student.data)];
+  return !!account && (account.bills || []).some(sameTerm);
+}
+
+let savedItems = null; // the class's saved items for this term, if already billed
+
 async function showClassItems() {
   ownItems = false;
+  savedItems = null;
   $("items-title").textContent = "Fee items for " + currentClass().data.name;
   $("save-items").textContent = "Save and bill this class";
   $("cancel-own").hidden = true;
@@ -95,8 +109,15 @@ async function showClassItems() {
   try {
     const snapshot = await getDoc(doc(db, "feeStructures", id));
     if (id !== structureId() || ownItems) return;
-    fillItems(snapshot.exists() ? snapshot.data().items : null);
-    $("save-items").disabled = false;
+    savedItems = snapshot.exists() ? snapshot.data().items : null;
+    fillItems(savedItems);
+    if (!savedItems) { $("save-items").disabled = false; return; }
+
+    // already billed: only students added later can still be billed
+    freeze(true);
+    const left = inClass().filter(function (s) { return !hasBill(s); }).length;
+    $("save-items").disabled = !left;
+    $("save-items").textContent = left ? "Bill " + left + " new student(s)" : "Class already billed \u2713";
   } catch (error) { say("Could not load the fee items."); }
 }
 
@@ -108,41 +129,60 @@ function putBill(account, items, own) {
   });
 }
 
+let busy = false; // true while saving, so a second tap does nothing
+
 $("save-items").addEventListener("click", async function () {
-  const items = readItems();
+  if (busy) return;
+  const items = !ownItems && savedItems ? savedItems : readItems();
   if (!items.length || items.some(function (i) { return !i.name || !(i.amount >= 0); })) {
     say("Give every item a name and an amount."); return;
   }
+  const total = naira(sum(items, "amount"));
+  const term = $("term").value + " " + $("session").value;
+  const question = ownItems
+    ? "Save " + total + " for " + chosen.data.name + " only, " + term + "?"
+    : "Bill " + currentClass().data.name + " " + total + " each for " + term + "?\n\n" +
+      inClass().filter(function (s) { return !hasBill(s); }).length + " student(s) will be billed. " +
+      "Check the items well: this can be done only once.";
+  if (!confirm(question)) return;
+
+  busy = true;
   lock(true);
   say("Saving...");
   try {
     if (ownItems) {
       await change(chosen, function (account) { putBill(account, items, true); });
-      logActivity("Fee items changed: " + chosen.data.name,
-        $("term").value + " " + $("session").value + ", total " + naira(sum(items, "amount")));
+      logActivity("Fee items changed: " + chosen.data.name, term + ", total " + total);
       say("Saved " + chosen.data.name + "'s items.");
       lock(false); showClassItems(); showStudents(); showPay(chosen);
+      busy = false;
       return;
     }
-    await setDoc(doc(db, "feeStructures", structureId()), {
-      className: currentClass().data.name, session: $("session").value, term: $("term").value,
-      items: items, total: sum(items, "amount")
-    });
-    let billed = 0, skipped = 0;
-    for (const student of inClass()) {
-      const account = accounts[feeKey(student.id, student.data)];
-      // a student with their own items for this term keeps them
-      if (account && (account.bills || []).some(function (b) { return sameTerm(b) && b.own; })) { skipped++; continue; }
-      await change(student, function (a) { putBill(a, items, false); });
-      billed++;
+    if (!savedItems) {
+      await setDoc(doc(db, "feeStructures", structureId()), {
+        className: currentClass().data.name, session: $("session").value, term: $("term").value,
+        items: items, total: sum(items, "amount")
+      });
     }
-    logActivity("Class billed: " + currentClass().data.name,
-      $("term").value + " " + $("session").value + ", " + naira(sum(items, "amount")) + " each, " + billed + " student(s)");
-    say("Saved. Billed " + billed + " student(s)" + (skipped ? ", kept own items for " + skipped : "") + ".");
+    let billed = 0;
+    for (const student of inClass()) {
+      if (hasBill(student)) continue;
+      let added = false;
+      await change(student, function (a) {
+        added = !(a.bills || []).some(sameTerm); // never bill the same term twice
+        if (added) putBill(a, items, false);
+      });
+      if (added) billed++;
+    }
+    logActivity("Class billed: " + currentClass().data.name, term + ", " + total + " each, " + billed + " student(s)");
+    say("Saved. Billed " + billed + " student(s).");
+    alert("Done. " + billed + " student(s) billed " + total + " each.");
     showStudents();
     if (chosen) showPay(chosen);
-  } catch (error) { say("Could not save everything. Check your internet and tap save again."); }
+  } catch (error) { say("Could not save everything. Check your internet and tap the button again."); }
   lock(false);
+  await showClassItems();
+  busy = false;
 });
 function lock(on) {
   ["save-items", "record", "class", "session", "term", "own-items"].forEach(function (id) { $(id).disabled = on; });
