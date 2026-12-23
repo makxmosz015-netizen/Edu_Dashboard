@@ -162,9 +162,7 @@
     addMirrorField(details, "date", "Date");
     body.appendChild(details);
 
-    // One block per subject
-    subjectList.querySelectorAll("tr").forEach(addSubjectBlock);
-
+    
     // Behaviour and activity ratings (A to E)
     const tables = document.querySelectorAll("aside section:nth-child(-n+2) table");
     if (tables[0]) addRatingGroup("Behaviour (Affective Domain)", tables[0]);
@@ -222,7 +220,7 @@
         "Average: " + average +
         (decision ? " | " + (decision.value === "pass" ? "PASS" : "FAIL") : "");
     } else {
-      summary.textContent = "Type the scores below. Totals and grades appear by themselves.";
+      summary.textContent = "Add the scores above. Totals and grades appear by themselves.";
     }
   }
 
