@@ -546,7 +546,8 @@
       const names = [];
       students.forEach(function (student) {
         const name = (student.data.class || "").trim();
-        if (name && !names.includes(name)) names.push(name);
+        const tidy = function (t) { return t.toLowerCase().replace(/\s+/g, ""); };
+        if (name && !names.some(function (n) { return tidy(n) === tidy(name); })) names.push(name);
       });
       names.sort();
 
