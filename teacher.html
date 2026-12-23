@@ -587,7 +587,7 @@
         // Students still at school in this class
         const classStudents = allStudents.filter(function (student) {
           return student.data.active !== false &&
-                 (student.data.class || "").trim() === className;
+                 (student.data.class || "").toLowerCase().replace(/\s+/g, "") === className.toLowerCase().replace(/\s+/g, "");
         });
         const classUids = new Set(classStudents.map(function (student) {
           return student.uid;
