@@ -420,6 +420,40 @@ async function addStudent(name, studentId, className, extra, password) {
   students.sort(byName);
 }
 
+// ---------- automatic Student ID and password ----------
+// ID = school code + 3 digits (AHS101, AHS102, ...). Password = 6 random digits.
+function idPrefix() {
+  return String(window.SCHOOL_CODE || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+}
+function studentPassword() {
+  const n = new Uint32Array(1);
+  crypto.getRandomValues(n);
+  return String(n[0] % 1000000).padStart(6, "0");
+}
+// Creates the student with the next free number and gives back the login details
+async function addWithAutoId(name, className, extra) {
+  const prefix = idPrefix();
+  if (!prefix) throw new Error("no school code");
+  let number = 100;
+  students.forEach(function (s) {
+    const id = String(s.data.studentId || "").toLowerCase();
+    const rest = id.slice(prefix.length);
+    if (id.startsWith(prefix) && /^\d{3,}$/.test(rest)) number = Math.max(number, Number(rest));
+  });
+  const password = studentPassword();
+  for (let tries = 1; tries <= 200; tries++) {
+    const id = prefix + (number + tries);
+    try {
+      await addStudent(name, id, className, extra, password);
+      return { id: id.toUpperCase(), password: password };
+    } catch (error) {
+      // an old login still uses this number: take the next one
+      if (error.code !== "auth/email-already-in-use") throw error;
+    }
+  }
+  throw new Error("no free ID");
+}
+
 $("student-form").addEventListener("submit", async function (event) {
   event.preventDefault();
   const box = $("sd-msg");
@@ -428,12 +462,12 @@ $("student-form").addEventListener("submit", async function (event) {
   say(box, "Creating account...", true);
   try {
     const name = $("sd-name").value.trim();
-    await addStudent(name, $("sd-id").value.trim(), $("sd-class").value.trim(), {
+    const login = await addWithAutoId(name, $("sd-class").value.trim(), {
       gender: $("sd-gender").value,
       guardianName: $("sd-guardian").value.trim(),
       guardianPhone: $("sd-gphone").value.trim()
-    }, $("sd-password").value);
-    say(box, name + " added. Student ID: " + $("sd-id").value.trim().toLowerCase(), true);
+    });
+    say(box, name + " added. Student ID: " + login.id + " · Password: " + login.password + " (copy it now)", true);
     event.target.reset();
     refreshStudentViews();
   } catch (error) {
@@ -454,26 +488,43 @@ $("bulk-form").addEventListener("submit", async function (event) {
   const table = h("table", { class: "codes" }, h("tr", {}, h("th", { text: "Name" }), h("th", { text: "Student ID" }), h("th", { text: "Password" })));
   const copyLines = [];
   let done = 0, failed = 0;
+  const sex = function (t) {
+    t = String(t || "").toLowerCase();
+    return t === "m" || t === "male" ? "Male" : t === "f" || t === "female" ? "Female" : "";
+  };
+  const phone = function (t) {
+    t = String(t || "");
+    return /^[789]\d{9}$/.test(t) ? "0" + t : t; // spreadsheets drop the first 0
+  };
+  const ownId = new RegExp("^" + idPrefix() + "\\d{3,}$", "i");
+
   for (let i = 0; i < lines.length; i++) {
     const parts = lines[i].split(/[,\t]/).map(function (p) { return p.trim(); });
-    const name = parts[0], id = parts[1], cls = parts[2] || "";
+    const name = parts.shift();
     if (name.toLowerCase() === "full name") continue; // heading line
-    const extra = { gender: cleanSex(parts[3]), guardianName: parts[4] || "", guardianPhone: cleanPhone(parts[5]) };
+    const givenId = idPrefix() && ownId.test(parts[0] || "") ? parts.shift() : "";
+    const cls = parts[0] || "";
+    const extra = { gender: sex(parts[1]), guardianName: parts[2] || "", guardianPhone: phone(parts[3]) };
     say(box, "Adding " + (i + 1) + " of " + lines.length + "...", true);
-    if (!name || !id || !/^[A-Za-z0-9_-]+$/.test(id)) {
+    if (!name) {
       failed++;
-      table.appendChild(h("tr", {}, h("td", { text: lines[i] }), h("td", { text: "-" }), h("td", { text: "Skipped: needs a name and an ID (letters and numbers)" })));
+      table.appendChild(h("tr", {}, h("td", { text: lines[i] }), h("td", { text: "-" }), h("td", { text: "Skipped: needs a name" })));
       continue;
     }
-    const password = randomPassword();
     try {
-      await addStudent(name, id, cls, extra, password);
+      let login;
+      if (givenId) {
+        login = { id: givenId.toUpperCase(), password: studentPassword() };
+        await addStudent(name, givenId, cls, extra, login.password);
+      } else {
+        login = await addWithAutoId(name, cls, extra);
+      }
       done++;
-      table.appendChild(h("tr", {}, h("td", { text: name }), h("td", { text: id.toLowerCase() }), h("td", { text: password })));
-      copyLines.push(name + ", " + id.toLowerCase() + ", " + password);
+      table.appendChild(h("tr", {}, h("td", { text: name }), h("td", { text: login.id }), h("td", { text: login.password })));
+      copyLines.push(name + ", " + login.id + ", " + login.password);
     } catch (error) {
       failed++;
-      table.appendChild(h("tr", {}, h("td", { text: name }), h("td", { text: id }), h("td", { text: "Failed: " + friendly(error) })));
+      table.appendChild(h("tr", {}, h("td", { text: name }), h("td", { text: givenId || "-" }), h("td", { text: "Failed: " + friendly(error) })));
     }
   }
   say(box, done + " added" + (failed ? ", " + failed + " not added." : "."), failed === 0);
