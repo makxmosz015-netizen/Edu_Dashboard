@@ -376,7 +376,8 @@ function renderStudents() {
       off ? h("span", { class: "pill bad", text: "Left" }) : null,
       h("div", { class: "actions" },
         h("button", { class: "btn small ghost", type: "button", text: "Edit", onclick: function () { editStudent(s); } }),
-        h("button", { class: "btn small " + (off ? "" : "danger"), type: "button", text: off ? "Restore" : "Left school", onclick: function () { toggleActive(s, renderStudents); } }))));
+        h("button", { class: "btn small " + (off ? "" : "danger"), type: "button", text: off ? "Restore" : "Left school", onclick: function () { toggleActive(s, renderStudents); } }),
+        h("button", { class: "btn small danger", type: "button", text: "Delete", onclick: function () { deleteStudent(s); } }))));
   });
   if (shown.length > 100) list.appendChild(h("p", { class: "note", text: "Showing the first 100. Use the search box or class filter to find others." }));
 }
