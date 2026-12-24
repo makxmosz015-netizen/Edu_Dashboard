@@ -456,6 +456,8 @@ $("bulk-form").addEventListener("submit", async function (event) {
   for (let i = 0; i < lines.length; i++) {
     const parts = lines[i].split(/[,\t]/).map(function (p) { return p.trim(); });
     const name = parts[0], id = parts[1], cls = parts[2] || "";
+    if (name.toLowerCase() === "full name") continue; // heading line
+    const extra = { gender: cleanSex(parts[3]), guardianName: parts[4] || "", guardianPhone: cleanPhone(parts[5]) };
     say(box, "Adding " + (i + 1) + " of " + lines.length + "...", true);
     if (!name || !id || !/^[A-Za-z0-9_-]+$/.test(id)) {
       failed++;
@@ -464,7 +466,7 @@ $("bulk-form").addEventListener("submit", async function (event) {
     }
     const password = randomPassword();
     try {
-      await addStudent(name, id, cls, {}, password);
+      await addStudent(name, id, cls, extra, password);
       done++;
       table.appendChild(h("tr", {}, h("td", { text: name }), h("td", { text: id.toLowerCase() }), h("td", { text: password })));
       copyLines.push(name + ", " + id.toLowerCase() + ", " + password);
@@ -739,3 +741,55 @@ requireRole("admin", async function (user, profile) {
   $("loading").hidden = true;
   showView();
 });
+// ---------- many students: sex and phone ----------
+function cleanSex(text) {
+  const t = String(text || "").trim().toLowerCase();
+  if (t === "m" || t === "male") return "Male";
+  if (t === "f" || t === "female") return "Female";
+  return "";
+}
+function cleanPhone(text) {
+  const t = String(text || "").trim();
+  return /^[789]\d{9}$/.test(t) ? "0" + t : t; // spreadsheets drop the first 0
+}
+
+// ---------- delete a student for good ----------
+import { query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { logActivity } from "./activity.js";
+
+async function deleteStudent(s) {
+  const name = s.data.name || "this student";
+  const typed = prompt("This permanently deletes " + name + " with ALL report cards, fee and payment records.\n" +
+    "It cannot be undone. (If money was paid, \"Left school\" is safer.)\n\nType DELETE to confirm:");
+  if (typed === null || typed.trim() !== "DELETE") return;
+
+  // same key that fees and photos are saved under
+  const key = String(s.data.studentId || "").trim().toLowerCase().replace(/\//g, "-") || s.id;
+  try {
+    const cards = await getDocs(query(collection(db, "reportCards"), where("studentUid", "==", s.id)));
+    for (const card of cards.docs) await deleteDoc(card.ref);
+    await deleteDoc(doc(db, "fees", key));
+    await deleteDoc(doc(db, "photos", key));
+
+    // take the child off any parent's account
+    const parents = await getDocs(query(collection(db, "users"), where("role", "==", "parent")));
+    for (const item of parents.docs) {
+      const children = item.data().children || [];
+      const kept = children.filter(function (c) { return c.key !== key; });
+      if (kept.length === children.length) continue;
+      await updateDoc(doc(db, "users", item.id), {
+        children: kept,
+        childUids: kept.map(function (c) { return c.uid; }),
+        childKeys: kept.map(function (c) { return c.key; })
+      });
+    }
+
+    await deleteDoc(doc(db, "users", s.id)); // last, so a failed delete can be tried again
+    students.splice(students.indexOf(s), 1);
+    logActivity("Student DELETED: " + name, (s.data.studentId || "") + " · " + (s.data.class || ""));
+    refreshStudentViews();
+    alert(name + " was deleted. To use this Student ID again, also delete the login in Firebase > Authentication > Users.");
+  } catch (error) {
+    alert("Could not delete everything. Check your internet and try again.");
+  }
+}
