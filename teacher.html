@@ -631,7 +631,7 @@
 
         const missing = classStudents.length - cards.length;
         classMessage.textContent =
-          "Done. Updated " + cards.length + " report card(s) for " + className + "." +
+          "Done. Updated " + saved + " report card(s) for " + className + "." +
           (missing > 0 ? " " + missing + " student(s) have no saved card yet." : "");
       } catch (error) {
         classMessage.style.color = "#b3261e";
