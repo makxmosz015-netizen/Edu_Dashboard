@@ -63,29 +63,30 @@ service cloud.firestore {
 
     // ---------- Users ----------
     // Everyone reads their own profile. Staff read all profiles.
-    // Admins manage everyone. Teachers manage STUDENTS only, so a teacher
-    // can never make a new admin or promote themselves.
+    // Only the admin can create, change or remove accounts.
     match /users/{userId} {
       allow read: if licensed() && signedIn() && (request.auth.uid == userId || isStaff());
 
-      allow create: if licensed() && (
-        isAdmin()
-        || (isTeacher() && request.resource.data.role == 'student')
-      );
+      allow create, update, delete: if licensed() && isAdmin();
+    }
 
-      allow update: if licensed() && (
-        isAdmin()
-        || (isTeacher() && resource.data.role == 'student' && request.resource.data.role == 'student')
-      );
-
-      allow delete: if licensed() && (
-        isAdmin()
-        || (isTeacher() && resource.data.role == 'student')
-      );
+    // ---------- Form teachers ----------
+    // formClasses/{class name, small letters, no spaces} = { uid }. Kept by the admin page.
+    function classKeyOf(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.get('class', '')
+        .lower().replace('\\s+', '').replace('/', '-');
+    }
+    function isMyStudent(uid) {
+      let path = /databases/$(database)/documents/formClasses/$(classKeyOf(uid));
+      return isTeacher() && exists(path) && get(path).data.uid == request.auth.uid;
+    }
+    match /formClasses/{key} {
+      allow read: if licensed() && isStaff();
+      allow write: if licensed() && isAdmin();
     }
 
     // ---------- Report cards ----------
-    // Staff: read and write all cards.
+    // Staff read all cards. Only the form teacher or admin saves; only admin publishes.
     // Students: read only their own card (the one whose studentUid is theirs).
     match /reportCards/{cardId} {
       allow read: if licensed() && (
@@ -97,7 +98,17 @@ service cloud.firestore {
         && resource.data.studentUid in me().childUids
         && resource.data.published == true
         && !childBlocked(resource.data.studentUid);
-      allow write: if licensed() && isStaff();
+      allow create: if licensed() && (isAdmin() || (
+        isMyStudent(request.resource.data.studentUid)
+        && request.resource.data.published == false
+        && request.resource.data.get('principalComments', '') == ''));
+      allow update: if licensed() && (isAdmin() || (
+        isMyStudent(resource.data.studentUid)
+        && request.resource.data.studentUid == resource.data.studentUid
+        && resource.data.get('published', false) == false
+        && request.resource.data.get('published', false) == false
+        && request.resource.data.get('principalComments', '') == resource.data.get('principalComments', '')));
+      allow delete: if licensed() && isAdmin();
     }
 
     // ---------- School set-up: classes, subjects, sessions, settings ----------
@@ -153,9 +164,8 @@ service cloud.firestore {
         || (isParent() && key in me().childKeys));
       allow list: if licensed() && isStaff();
       allow create, delete: if licensed() && isAdmin();
-      // only the admin records money; a teacher can only switch the block
-      allow update: if licensed() && (isAdmin() || (isTeacher()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blocked'])));
+      // only the admin records money or blocks
+      allow update: if licensed() && isAdmin();
     }
     match /feeStructures/{id} {
       allow read: if licensed() && isStaff();
