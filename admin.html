@@ -110,12 +110,10 @@
           <form id="student-form">
             <div class="row2">
               <div><label for="sd-name">Full name</label><input id="sd-name" autocomplete="off" required></div>
-              <div><label for="sd-id">Student ID (letters and numbers)</label><input id="sd-id" pattern="[A-Za-z0-9_-]+" title="Letters, numbers, - or _ only" autocapitalize="none" autocomplete="off" required></div>
               <div><label for="sd-class">Class</label><input id="sd-class" list="class-options" placeholder="SS 2A" autocomplete="off"></div>
               <div><label for="sd-gender">Sex</label><select id="sd-gender"><option value="">-</option><option>Male</option><option>Female</option></select></div>
               <div><label for="sd-guardian">Parent or guardian (optional)</label><input id="sd-guardian" autocomplete="off"></div>
               <div><label for="sd-gphone">Guardian phone (optional)</label><input id="sd-gphone" type="tel" autocomplete="off"></div>
-              <div><label for="sd-password">Password for the student (at least 6 characters)</label><input id="sd-password" minlength="6" autocomplete="off" required></div>
             </div>
             <button class="btn" type="submit">Add student</button>
             <p class="msg" id="sd-msg" role="alert"></p>
