@@ -619,15 +619,18 @@
         // The maths lives in class-stats.js
         const results = calculateClassResults(cards, classStudents.length);
 
-        // Save all the new numbers in one go
-        const batch = writeBatch(db);
-        results.forEach(function (result) {
-          batch.update(doc(db, "reportCards", result.id), {
+        // Save one card at a time. Published cards are left alone.
+        const published = new Set(cards.filter(function (c) { return c.data.published; })
+          .map(function (c) { return c.id; }));
+        let saved = 0;
+        for (const result of results) {
+          if (published.has(result.id)) continue;
+          await updateDoc(doc(db, "reportCards", result.id), {
             subjects: result.subjects,
             info: result.info
           });
-        });
-        await batch.commit();
+          saved++;
+        }
 
         const missing = classStudents.length - cards.length;
         classMessage.textContent =
