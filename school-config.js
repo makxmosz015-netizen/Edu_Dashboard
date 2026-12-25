@@ -1,3 +1,4 @@
+document.write('<script src="theme.js"><\/script>');
 // =========================================================
 // school-config.js - BRAND, SCHOOLS and the automatic switch
 //
